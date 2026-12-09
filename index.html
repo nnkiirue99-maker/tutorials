@@ -114,8 +114,13 @@ body.admin .edit-row { display:flex; }
 
 /* footer */
 footer { margin-top:96px; border-top:1px solid var(--line); }
-footer .wrap { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:22px; padding-bottom:110px; font-size:12.5px; color:var(--muted); }
+footer .wrap { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:22px; padding-bottom:28px; font-size:12.5px; color:var(--muted); }
 footer a:hover { color:var(--ink); }
+.wordmark { display:block; text-align:center; font-family:var(--display); font-weight:700; font-size:clamp(84px,21vw,300px); line-height:.82; letter-spacing:-0.06em; color:#F0E5E4; user-select:none; pointer-events:none; padding:0 12px; margin-top:-0.12em; overflow:hidden; white-space:nowrap; }
+.wordmark b { color:#EBCFD6; font-weight:600; }
+.sign { margin-top:56px; padding-top:22px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+.sign .by { font-family:var(--display); font-size:15px; font-weight:700; letter-spacing:-0.02em; color:var(--ink); }
+.sign .by b { color:var(--pink); font-weight:600; }
 .dev { font-family:var(--mono); font-size:11.5px; }
 
 /* admin bar */
@@ -170,7 +175,58 @@ select.input { appearance:none; -webkit-appearance:none; background:var(--fill) 
 .toast.show { opacity:1; transform:translate(-50%,0); }
 .toast.bad { background:var(--danger); }
 
-@media (max-width:980px) { .grid { grid-template-columns:repeat(2,1fr); } }
+/* reader */
+#reader { display:none; }
+body.reading #reader { display:block; }
+body.reading .hero, body.reading #list { display:none; }
+.r-head { padding:40px 0 30px; border-bottom:1px solid var(--line); }
+.r-back { margin-bottom:34px; }
+.r-meta { font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:0.02em; display:flex; gap:14px; flex-wrap:wrap; }
+.r-head h1 { font-family:var(--display); font-weight:700; font-size:clamp(32px,5vw,52px); line-height:1.08; letter-spacing:-0.03em; margin:12px 0 14px; word-break:break-word; }
+.r-head p { color:var(--ink-2); max-width:640px; font-size:16px; }
+.r-head .cta { display:flex; gap:8px; margin-top:22px; flex-wrap:wrap; }
+.r-body { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:64px; padding-top:40px; }
+.toc { position:sticky; top:84px; align-self:start; max-height:calc(100vh - 110px); overflow-y:auto; scrollbar-width:none; }
+.toc-label { font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.08em; margin-bottom:12px; }
+.toc a { display:block; font-size:13px; color:var(--muted); padding:5px 0 5px 12px; border-left:1px solid var(--line); line-height:1.4; transition:color .15s, border-color .15s; }
+.toc a.l3 { padding-left:24px; font-size:12.5px; }
+.toc a:hover { color:var(--ink); }
+.toc a.on { color:var(--ink); border-left-color:var(--pink-d); }
+.r-state { padding:80px 0; text-align:center; color:var(--muted); font-size:14px; }
+.r-state .loading { padding:0; }
+
+/* markdown */
+.md { max-width:740px; font-size:16px; line-height:1.78; color:#2E2226; word-wrap:break-word; }
+.md > *:first-child { margin-top:0 !important; }
+.md h1, .md h2, .md h3, .md h4 { font-family:var(--display); color:var(--ink); letter-spacing:-0.02em; line-height:1.25; scroll-margin-top:84px; }
+.md h1 { font-size:32px; margin:48px 0 18px; }
+.md h2 { font-size:25px; margin:52px 0 16px; padding-top:28px; border-top:1px solid var(--line); }
+.md hr + h2, .md > h2:first-child { border-top:none; padding-top:0; margin-top:0; }
+.md h3 { font-size:19px; margin:36px 0 12px; }
+.md h4 { font-size:16px; margin:28px 0 10px; }
+.md p, .md ul, .md ol, .md blockquote, .md pre, .md table, .md details { margin:0 0 18px; }
+.md ul, .md ol { padding-left:1.4em; }
+.md li { margin:5px 0; }
+.md li::marker { color:var(--pink-d); }
+.md a { color:var(--pink-d); text-decoration:underline; text-decoration-color:var(--pink-l); text-underline-offset:3px; text-decoration-thickness:2px; }
+.md a:hover { text-decoration-color:var(--pink-d); }
+.md strong { color:var(--ink); font-weight:600; }
+.md code { font-family:var(--mono); font-size:0.86em; background:var(--fill); padding:2px 6px; border-radius:6px; }
+.md pre { background:#23171B; color:#F3E6E9; border-radius:12px; padding:18px 20px; overflow-x:auto; font-size:13.5px; line-height:1.65; }
+.md pre code { background:none; padding:0; font-size:inherit; color:inherit; }
+.md blockquote { border-left:3px solid var(--pink); background:#F6EDEC; padding:12px 18px; border-radius:0 10px 10px 0; color:var(--ink-2); }
+.md blockquote > :last-child { margin-bottom:0; }
+.md img { max-width:100%; height:auto; border-radius:10px; }
+.md hr { border:none; border-top:1px solid var(--line); margin:36px 0; }
+.md table { display:block; overflow-x:auto; border-collapse:collapse; font-size:14px; max-width:100%; }
+.md th, .md td { border:1px solid var(--line); padding:8px 12px; text-align:left; }
+.md th { background:var(--fill); font-weight:600; }
+.md details { background:var(--fill); border-radius:10px; padding:10px 16px; }
+.md summary { cursor:pointer; font-weight:600; }
+.md kbd { font-family:var(--mono); font-size:.8em; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:#fff; }
+.md input[type=checkbox] { accent-color:var(--ink); margin-right:6px; }
+
+@media (max-width:980px) { .grid { grid-template-columns:repeat(2,1fr); } .r-body { grid-template-columns:1fr; } .toc { display:none; } }
 @media (max-width:640px) {
   .wrap { padding:0 16px; }
   .hero { padding:56px 0 48px; }
@@ -224,11 +280,14 @@ select.input { appearance:none; -webkit-appearance:none; background:var(--fill) 
   <div id="grid"><div class="loading">LOADING</div></div>
 </main>
 
+<section class="wrap" id="reader" aria-live="polite"></section>
+
 <footer>
   <div class="wrap">
     <span id="foot"></span>
     <a href="#" class="dev" id="devLink">开发者 →</a>
   </div>
+  <div class="wordmark" aria-hidden="true">rue<b>&amp;</b>imp</div>
 </footer>
 
 <div class="adminbar" id="adminbar">
@@ -241,6 +300,8 @@ select.input { appearance:none; -webkit-appearance:none; background:var(--fill) 
 
 <div class="toast" id="toast"></div>
 
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -257,7 +318,7 @@ const REPO = (() => {
   return FALLBACK;
 })();
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}`;
-const DEMO = new URLSearchParams(location.search).has('demo');
+const DEMO = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).has('demo'); // local preview only
 const TOKEN_KEY = 'tut_gh_token';
 /* cover tones: [background, text] */
 const TONES = [['#F3DCE0','#3B1D25'], ['#E7AFBE','#35141E'], ['#23171B','#F5E4E8'], ['#F6EDE4','#3A2A22'], ['#CF95A6','#2A1016'], ['#8E4A5E','#FCEFF2']];
@@ -320,7 +381,7 @@ function normalize(d) {
 
 /* ---------- GitHub API ---------- */
 async function gh(path, opts = {}) {
-  const res = await fetch(API + path, Object.assign({}, opts, {
+  const res = await fetch((path.startsWith('https://') ? '' : API) + path, Object.assign({}, opts, {
     headers: Object.assign({ 'Accept':'application/vnd.github+json', 'Authorization':'Bearer ' + token, 'X-GitHub-Api-Version':'2022-11-28' }, opts.headers || {}),
     cache:'no-store',
   }));
@@ -372,10 +433,10 @@ function render() {
   $('#title').textContent = s.title || '';
   $('#subtitle').textContent = s.subtitle || '';
   $('#chip').textContent = `${data.links.length} 篇教程` + (s.note ? ` · ${s.note}` : '');
-  document.title = (s.brand || '开源教程');
+  if (!document.body.classList.contains('reading')) document.title = (s.brand || '开源教程');
   const gh = `https://github.com/${REPO.owner}`;
   $('#ghLink').href = gh; $('#ghLink2').href = gh;
-  $('#foot').textContent = `© ${new Date().getFullYear()} ${s.brand || ''}`;
+  $('#foot').textContent = `© ${new Date().getFullYear()} rue&imp · ${s.brand || ''}`;
 
   const known = new Set(data.categories.map(c => c.id));
   const counts = {}; let orphan = 0;
@@ -405,12 +466,15 @@ function card(l) {
   const url = safeUrl(l.url), img = safeUrl(l.cover || '');
   const [bg, fg] = toneOf(l);
   const tags = (l.tags || []).map(t => '#' + t).join('  ');
+  const src = resolveSource(l.url);
+  const isFile = src && (src.path || src.raw);
   return h('article', { class:'item' },
-    url && h('a', { class:'stretch', href:url, target:'_blank', rel:'noopener noreferrer', 'aria-label':l.title }),
+    src ? h('a', { class:'stretch', href:'#/t/' + encodeURIComponent(l.id), 'aria-label':l.title, onclick:() => { homeScroll = scrollY; fromHome = true; } })
+        : url && h('a', { class:'stretch', href:url, target:'_blank', rel:'noopener noreferrer', 'aria-label':l.title }),
     h('div', { class:'cover', style:{ '--c-bg':bg, '--c-fg':fg } },
       img ? h('img', { src:img, alt:'', loading:'lazy', referrerpolicy:'no-referrer' })
           : h('div', { class:'cover-in' },
-              h('div', { class:'c-top' }, h('span', {}, '№ ' + String(l._n).padStart(2, '0')), h('span', {}, hostOf(l.url))),
+              h('div', { class:'c-top' }, h('span', {}, '№ ' + String(l._n).padStart(2, '0')), h('span', {}, isFile ? fileName(src) : hostOf(l.url))),
               h('div', { class:'c-rule' }),
               h('div', { class:'c-title' }, l.title),
               tags && h('div', { class:'c-tags' }, tags)),
@@ -423,6 +487,179 @@ function card(l) {
       ib('edit', '编辑', () => editLink(data.links.find(x => x.id === l.id))),
       ib('del', '删除', () => deleteLink(l), 'danger')));
 }
+
+/* ---------- markdown sources ---------- */
+const MD_RE = /\.(md|markdown|mdx)$/i;
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+function resolveSource(url) {
+  let u; try { u = new URL(url); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  let p; try { p = u.pathname.split('/').filter(Boolean).map(decodeURIComponent); } catch { return null; }
+  if (u.hostname === 'github.com' && p.length >= 2) {
+    const owner = p[0], repo = p[1].replace(/\.git$/, '');
+    if (p.length === 2) return { owner, repo, ref:'HEAD', path:null, dir:'' };
+    if (p[2] === 'tree' && p.length >= 4) return { owner, repo, ref:p[3], path:null, dir:p.slice(4).join('/') };
+    if (p[2] === 'blob' && p.length >= 5 && MD_RE.test(p[p.length - 1])) return { owner, repo, ref:p[3], path:p.slice(4).join('/') };
+    return null;
+  }
+  if (u.hostname === 'raw.githubusercontent.com' && p.length >= 4 && MD_RE.test(p[p.length - 1])) return { owner:p[0], repo:p[1], ref:p[2], path:p.slice(3).join('/') };
+  if (MD_RE.test(p[p.length - 1] || '')) return { raw:u.href };
+  return null;
+}
+const fileName = s => decodeURIComponent((s.path || s.raw || '').split('/').pop() || '');
+const rawUrl = (s, path) => `https://raw.githubusercontent.com/${s.owner}/${s.repo}/${encPath(s.ref)}/${encPath(path)}`;
+const blobUrl = (s, path) => `https://github.com/${s.owner}/${s.repo}/blob/${encPath(s.ref)}/${encPath(path)}`;
+const isOwnRepo = s => s.owner && s.owner.toLowerCase() === REPO.owner.toLowerCase() && s.repo === REPO.repo;
+function joinPath(dir, rel) {
+  try { return decodeURIComponent(new URL(rel, 'https://x/' + (dir ? encPath(dir) + '/' : '')).pathname).slice(1); } catch { return null; }
+}
+const httpErr = status => Object.assign(new Error('HTTP ' + status), { status });
+
+/* Returns { text, path } for GitHub sources, { text } for plain URLs. */
+async function fetchMarkdown(s) {
+  if (s.raw) { const r = await fetch(s.raw); if (!r.ok) throw httpErr(r.status); return { text:await r.text() }; }
+  if (s.path && token && isOwnRepo(s)) { // developer: read the fresh copy, raw CDN lags a few minutes
+    try { const f = await gh(`/contents/${encPath(s.path)}?ref=${encodeURIComponent(s.ref)}`); return { text:b64decode(f.content), path:s.path }; } catch {}
+  }
+  if (s.path) { const r = await fetch(rawUrl(s, s.path)); if (!r.ok) throw httpErr(r.status); return { text:await r.text(), path:s.path }; }
+  for (const name of ['README.md', 'readme.md', 'Readme.md']) {
+    const path = (s.dir ? s.dir + '/' : '') + name;
+    const r = await fetch(rawUrl(s, path)); if (r.ok) return { text:await r.text(), path };
+  }
+  const r = await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}/readme${s.dir ? '/' + encPath(s.dir) : ''}` + (s.ref !== 'HEAD' ? '?ref=' + encodeURIComponent(s.ref) : ''));
+  if (!r.ok) throw httpErr(r.status);
+  const j = await r.json();
+  return { text:b64decode(j.content), path:j.path };
+}
+function allowedDoc(s) {
+  if (s.raw) { const o = new URL(s.raw).origin; return data.links.some(l => { try { return new URL(l.url).origin === o; } catch { return false; } }); }
+  if (s.owner.toLowerCase() === REPO.owner.toLowerCase()) return true;
+  return data.links.some(l => { const x = resolveSource(l.url); return x && !x.raw && x.owner === s.owner && x.repo === s.repo; });
+}
+function slugger() {
+  const seen = {};
+  return text => {
+    let b = text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-') || 'section';
+    const n = seen[b] = (seen[b] ?? -1) + 1;
+    return n ? `${b}-${n}` : b;
+  };
+}
+
+/* ---------- reader ---------- */
+let homeScroll = 0, fromHome = false, readSeq = 0, tocObs = null;
+function goHome() {
+  if (fromHome) { fromHome = false; history.back(); }
+  else location.hash = '';
+}
+function readerNotFound() {
+  document.body.classList.add('reading');
+  $('#reader').replaceChildren(h('div', { class:'r-state' }, '找不到这篇教程。', h('div', { style:{ marginTop:'18px' } }, h('button', { class:'btn btn-fill', onclick:() => location.hash = '' }, '← 回到全部教程'))));
+}
+async function openReader(meta, src) {
+  const seq = ++readSeq;
+  document.body.classList.add('reading');
+  document.title = meta.title + ' · ' + (data.site.brand || '开源教程');
+  scrollTo(0, 0);
+  if (tocObs) { tocObs.disconnect(); tocObs = null; }
+  const article = h('article', { class:'md' });
+  const toc = h('nav', { class:'toc', 'aria-label':'目录' });
+  const state = h('div', { class:'r-state' }, h('div', { class:'loading' }, 'LOADING'));
+  const titleEl = h('h1', {}, meta.title);
+  const openLabel = /github(usercontent)?\.com$/.test(hostOf(meta.url)) ? '在 GitHub 打开 ↗' : '打开原文 ↗';
+  $('#reader').replaceChildren(
+    h('header', { class:'r-head' },
+      h('button', { class:'btn btn-fill btn-sm r-back', onclick:goHome }, '← 全部教程'),
+      h('div', { class:'r-meta' }, meta.n && h('span', {}, '№ ' + String(meta.n).padStart(2, '0')), meta.category && h('span', {}, meta.category),
+        h('span', {}, src.raw || src.path ? fileName(src) : `${src.owner}/${src.repo}`)),
+      titleEl,
+      meta.desc && h('p', {}, meta.desc),
+      h('div', { class:'cta' }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, openLabel))),
+    h('div', { class:'r-body' }, h('div', { style:{ minWidth:'0' } }, state, article), toc));
+  let doc;
+  try { doc = await fetchMarkdown(src); }
+  catch (e) {
+    if (seq !== readSeq) return;
+    state.replaceChildren(h('div', {}, e.status === 404 ? '没找到这份文档，可能是仓库没有 README 或文件被移动了。' : e.status === 403 ? 'GitHub 暂时限制了访问次数，过一会儿再试。' : '文档读取失败（' + e.message + '）。'),
+      h('div', { style:{ marginTop:'18px' } }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, openLabel)));
+    return;
+  }
+  if (seq !== readSeq) return;
+  state.remove();
+  article.after(h('div', { class:'sign' }, h('span', { class:'by', html:'rue<b>&amp;</b>imp' }), h('span', {}, '读完啦 · 有问题去 GitHub 提 issue')));
+  article.innerHTML = DOMPurify.sanitize(marked.parse(doc.text, { gfm:true, breaks:false }), { FORBID_TAGS:['style', 'form', 'iframe'], FORBID_ATTR:['style'] });
+
+  const first = article.firstElementChild;
+  if (first && first.tagName === 'H1') { if (meta.titleFromDoc) { titleEl.textContent = first.textContent.trim(); document.title = titleEl.textContent + ' · ' + (data.site.brand || '开源教程'); } first.remove(); }
+
+  const dir = doc.path ? doc.path.split('/').slice(0, -1).join('/') : '';
+  const fixUrl = (val, forImage) => {
+    if (!val || /^(#|mailto:|data:image\/)/i.test(val)) return val;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(val) || val.startsWith('//')) return safeUrl(new URL(val, location.href).href);
+    if (src.raw) return safeUrl(new URL(val, src.raw).href);
+    const [pathPart, frag] = val.split('#');
+    const path = joinPath(dir, pathPart); if (path == null) return null;
+    if (forImage) return rawUrl(src, path);
+    if (MD_RE.test(path)) return '#/doc/' + encodeURIComponent(blobUrl(src, path));
+    return blobUrl(src, path) + (frag ? '#' + frag : '');
+  };
+  article.querySelectorAll('img').forEach(img => {
+    const v = fixUrl(img.getAttribute('src'), true); v ? img.setAttribute('src', v) : img.remove();
+    img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+  });
+  article.querySelectorAll('source[srcset]').forEach(el => { const v = fixUrl(el.getAttribute('srcset').split(/\s+/)[0], true); v ? el.setAttribute('srcset', v) : el.remove(); });
+  article.querySelectorAll('a[href]').forEach(a => {
+    const raw = a.getAttribute('href');
+    if (raw.startsWith('#')) { a.dataset.anchor = raw.slice(1); return; }
+    const v = fixUrl(raw, false);
+    if (!v) { a.removeAttribute('href'); return; }
+    a.setAttribute('href', v);
+    if (!v.startsWith('#')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  });
+
+  const slug = slugger(); const heads = [];
+  article.querySelectorAll('h1,h2,h3,h4').forEach(hd => { hd.id = 'md-' + slug(hd.textContent); if (hd.tagName === 'H2' || hd.tagName === 'H3') heads.push(hd); });
+  article.addEventListener('click', e => {
+    const a = e.target.closest('a[data-anchor]'); if (!a) return;
+    e.preventDefault();
+    let id; try { id = decodeURIComponent(a.dataset.anchor); } catch { id = a.dataset.anchor; }
+    const el = document.getElementById('md-' + id.toLowerCase()) || document.getElementById('md-' + id);
+    el && el.scrollIntoView({ behavior:'smooth' });
+  });
+  if (heads.length >= 2) {
+    const links = heads.map(hd => h('a', { href:'#', class:hd.tagName === 'H3' ? 'l3' : '', onclick:e => { e.preventDefault(); hd.scrollIntoView({ behavior:'smooth' }); } }, hd.textContent));
+    toc.replaceChildren(h('div', { class:'toc-label' }, 'CONTENTS'), ...links);
+    tocObs = new IntersectionObserver(entries => {
+      for (const en of entries) if (en.isIntersecting) { const i = heads.indexOf(en.target); links.forEach((l, j) => l.classList.toggle('on', j === i)); }
+    }, { rootMargin:'-80px 0px -70% 0px' });
+    heads.forEach(hd => tocObs.observe(hd));
+  }
+}
+
+/* ---------- router ---------- */
+function route() {
+  const hs = location.hash; let m;
+  if ((m = hs.match(/^#\/t\/(.+)$/))) {
+    let id; try { id = decodeURIComponent(m[1]); } catch { return readerNotFound(); }
+    const i = data.links.findIndex(l => l.id === id), l = data.links[i];
+    const src = l && resolveSource(l.url);
+    if (!src) return readerNotFound();
+    return openReader({ title:l.title, desc:l.desc, category:catName(l.category), n:i + 1, url:l.url }, src);
+  }
+  if ((m = hs.match(/^#\/doc\/(.+)$/))) {
+    let url; try { url = decodeURIComponent(m[1]); } catch { return readerNotFound(); }
+    const src = resolveSource(url);
+    if (!src || !allowedDoc(src)) return readerNotFound();
+    return openReader({ title:fileName(src) || 'README', url, titleFromDoc:true }, src);
+  }
+  if (document.body.classList.contains('reading')) {
+    readSeq++; if (tocObs) { tocObs.disconnect(); tocObs = null; }
+    document.body.classList.remove('reading'); $('#reader').replaceChildren();
+    document.title = data.site.brand || '开源教程';
+    requestAnimationFrame(() => scrollTo(0, homeScroll));
+  }
+  if (hs.length > 1 && !hs.startsWith('#/')) { const el = document.getElementById(hs.slice(1)); el && el.scrollIntoView(); }
+}
+addEventListener('hashchange', route);
 
 /* ---------- modal ---------- */
 function modal(title, sub, body, buttons) {
@@ -456,6 +693,8 @@ function openLogin() {
     const t = inp.value.trim(); if (!t) { err.textContent = '请粘贴令牌'; return; }
     btn.disabled = true; err.textContent = ''; token = t;
     try {
+      const me = await gh('https://api.github.com/user');
+      if (!me || String(me.login).toLowerCase() !== REPO.owner.toLowerCase()) throw Object.assign(new Error('owner only'), { status:'owner' });
       const r = await gh('');
       if (r.permissions && r.permissions.push === false) throw Object.assign(new Error('no push'), { status:403 });
       await loadFromApi();
@@ -463,7 +702,7 @@ function openLogin() {
       enterAdmin(); close(); toast('已进入开发者模式');
     } catch (e) {
       token = null;
-      err.textContent = e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
+      err.textContent = e.status === 'owner' ? `只有 ${REPO.owner} 本人的令牌可以登录` : e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
     } finally { btn.disabled = false; }
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -501,8 +740,15 @@ function editLink(existing) {
   drawSw();
   const err = h('div', { class:'err' });
   const fetchBtn = h('button', { class:'btn btn-fill', type:'button', style:{ height:'40px' }, onclick:async () => {
+    const srcx = resolveSource(url.value.trim());
+    if (srcx && (srcx.path || srcx.raw)) {
+      fetchBtn.disabled = true; err.textContent = '';
+      try { fillFromMarkdown((await fetchMarkdown(srcx)).text); } catch (e) { err.textContent = '读取失败：' + e.message; }
+      finally { fetchBtn.disabled = false; }
+      return;
+    }
     const m = url.value.trim().match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
-    if (!m) { err.textContent = '只能自动读取 GitHub 仓库链接'; return; }
+    if (!m) { err.textContent = '只能自动读取 GitHub 仓库或 .md 链接'; return; }
     fetchBtn.disabled = true; err.textContent = '';
     try {
       const res = await fetch(`https://api.github.com/repos/${m[1]}/${m[2].replace(/\.git$/, '')}`, { headers: token ? { Authorization:'Bearer ' + token } : {} });
@@ -514,7 +760,44 @@ function editLink(existing) {
     } catch (e) { err.textContent = '读取失败：' + e.message; }
     finally { fetchBtn.disabled = false; }
   } }, '读取');
+  const fillFromMarkdown = text => {
+    const t = text.match(/^#\s+(.+?)\s*#*\s*$/m);
+    if (t && !title.value.trim()) title.value = t[1].replace(/[*_`]/g, '').trim().slice(0, 80);
+    if (!desc.value.trim()) {
+      const para = text.split(/\n\s*\n/).map(x => x.trim()).find(x => x && !/^(#|!\[|<|>|[-*+] |\d+\. |\||```|---)/.test(x));
+      if (para) desc.value = para.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').slice(0, 150);
+    }
+  };
+  let pending = null;
+  const fileName2 = h('span', { class:'hint', style:{ margin:'0 0 0 4px' } });
+  const fileInp = h('input', { type:'file', accept:'.md,.markdown,text/markdown,text/plain', style:{ display:'none' }, onchange:async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 900 * 1024) { err.textContent = '文件太大了（上限 900KB）'; return; }
+    pending = { name:f.name, text:await f.text() };
+    fileName2.textContent = '保存时上传：' + f.name;
+    url.value = ''; url.placeholder = '保存时自动生成';
+    fillFromMarkdown(pending.text); err.textContent = '';
+  } });
+  const upBtn = h('button', { class:'btn btn-fill btn-sm', type:'button', onclick:() => fileInp.click() }, '上传 .md 文件');
+  const uploadDoc = async () => {
+    let base = pending.name.replace(/\.(md|markdown)$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'doc';
+    const body = b64encode(pending.text);
+    for (const path of [`docs/${base}.md`, `docs/${base}-${Date.now().toString(36)}.md`]) {
+      if (DEMO) return `https://github.com/${REPO.owner}/${REPO.repo}/blob/${BRANCH}/${path}`;
+      try {
+        await gh(`/contents/${encPath(path)}`, { method:'PUT', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ message:'上传文档：' + path, content:body, branch:BRANCH }) });
+        return `https://github.com/${REPO.owner}/${REPO.repo}/blob/${BRANCH}/${encPath(path)}`;
+      } catch (e) { if (e.status !== 422) throw e; }
+    }
+    throw new Error('文件名冲突');
+  };
   const save = async close => {
+    if (pending && !url.value.trim()) {
+      if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
+      err.textContent = '正在上传文档…';
+      try { url.value = await uploadDoc(); pending = null; fileName2.textContent = '已上传'; err.textContent = ''; }
+      catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : e.status === 403 ? '没有写入权限' : e.message); return; }
+    }
     const u = safeUrl(url.value.trim());
     if (!u) { err.textContent = '链接要以 http:// 或 https:// 开头'; return; }
     if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
@@ -536,7 +819,8 @@ function editLink(existing) {
   };
   modal(existing ? '编辑教程' : '添加教程', existing ? null : '贴上 GitHub 仓库链接，点「读取」自动填标题和简介。',
     h('div', {},
-      field('链接', h('div', { class:'row' }, url, fetchBtn)),
+      field('链接', h('div', { class:'row' }, url, fetchBtn), 'GitHub 仓库会显示 README；.md 文件链接会直接显示文档。'),
+      !existing && h('div', { class:'field', style:{ marginTop:'-6px' } }, h('div', { class:'row' }, upBtn, fileName2, fileInp), h('div', { class:'hint' }, '没有链接也行：上传本地 .md，会存进本仓库的 docs/ 文件夹。文中的图片请用网络链接。')),
       field('标题', title), field('简介', desc),
       h('div', { class:'two' }, field('分类', cat), field('标签', tags)),
       field('封面颜色', sw),
@@ -611,10 +895,10 @@ const nav = $('#nav'); addEventListener('scroll', () => nav.classList.toggle('sc
   const saved = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   if (saved && !DEMO) {
     token = saved;
-    try { await loadFromApi(); enterAdmin(); return; }
+    try { await loadFromApi(); enterAdmin(); route(); return; }
     catch (e) { token = null; if (e.status === 401) { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } }
   }
-  try { await loadPublic(); render(); }
+  try { await loadPublic(); render(); route(); }
   catch { $('#grid').replaceChildren(h('div', { class:'empty' }, '加载失败，刷新试试')); }
 })();
 })();
