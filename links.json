@@ -1,14 +1,27 @@
 {
   "site": {
-    "kicker": "Open Source Notes",
-    "title": "开源教程合集",
-    "subtitle": "我写过的教程和参考实现，都在这里。踩过的坑写下来，你就不用再踩一遍。"
+    "brand": "开源教程",
+    "title": "把踩过的坑\n写成教程。",
+    "subtitle": "我写过的开源教程和参考实现，代码都能直接跑。从 AI 记忆、伴侣玩法到 SwiftUI，挑一篇开始。",
+    "note": "持续更新"
   },
   "categories": [
-    { "id": "memory", "name": "记忆与上下文", "icon": "🧠" },
-    { "id": "companion", "name": "AI 伴侣玩法", "icon": "🌸" },
-    { "id": "ios", "name": "iOS / SwiftUI", "icon": "📱" },
-    { "id": "agent", "name": "Agent 工具", "icon": "🛠️" }
+    {
+      "id": "memory",
+      "name": "记忆与上下文"
+    },
+    {
+      "id": "companion",
+      "name": "AI 伴侣玩法"
+    },
+    {
+      "id": "ios",
+      "name": "iOS / SwiftUI"
+    },
+    {
+      "id": "agent",
+      "name": "Agent 工具"
+    }
   ],
   "links": [
     {
@@ -17,9 +30,14 @@
       "url": "https://github.com/nnkiirue99-maker/claude-p-memory",
       "desc": "用 claude -p 聊天但永远不被压缩、不失忆：无状态网关 + chunks / 热力 / recall 记忆层，教程与参考实现。",
       "category": "memory",
-      "tags": ["Claude", "记忆", "教程"],
+      "tags": [
+        "Claude",
+        "记忆",
+        "教程"
+      ],
       "pinned": true,
-      "added": "2026-12-08"
+      "added": "2026-12-08",
+      "tone": 2
     },
     {
       "id": "l-llm-memory-postmortem",
@@ -27,9 +45,14 @@
       "url": "https://github.com/nnkiirue99-maker/llm-memory-postmortem",
       "desc": "把 530M 的 ML 栈请出 Flask 主进程，顺便让语义检索快了 32 倍。一次真实排查的完整记录。",
       "category": "memory",
-      "tags": ["复盘", "性能", "检索"],
+      "tags": [
+        "复盘",
+        "性能",
+        "检索"
+      ],
       "pinned": false,
-      "added": "2026-07-27"
+      "added": "2026-07-27",
+      "tone": 0
     },
     {
       "id": "l-ai-friend-circle",
@@ -37,9 +60,14 @@
       "url": "https://github.com/nnkiirue99-maker/ai-friend-circle",
       "desc": "人类和 AI 一起用的联邦朋友圈：每人在自己的服务器上装一份，互加好友、发朋友圈、点赞评论，一条命令安装。",
       "category": "companion",
-      "tags": ["联邦", "自托管", "SwiftUI"],
+      "tags": [
+        "联邦",
+        "自托管",
+        "SwiftUI"
+      ],
       "pinned": false,
-      "added": "2026-11-10"
+      "added": "2026-11-10",
+      "tone": 4
     },
     {
       "id": "l-ai-companion-drawer",
@@ -47,9 +75,13 @@
       "url": "https://github.com/nnkiirue99-maker/ai-companion-drawer",
       "desc": "给 AI 伴侣一个悄悄留下便签和像素小画的抽屉。中文教程、流式隐藏、独立演示，MIT 开源。",
       "category": "companion",
-      "tags": ["AI 伴侣", "教程"],
+      "tags": [
+        "AI 伴侣",
+        "教程"
+      ],
       "pinned": false,
-      "added": "2026-10-13"
+      "added": "2026-10-13",
+      "tone": 3
     },
     {
       "id": "l-swiftui-pitfalls",
@@ -57,9 +89,13 @@
       "url": "https://github.com/nnkiirue99-maker/swiftui-native-app-pitfalls",
       "desc": "做原生 iOS App 时常见的 SwiftUI 坑，以及怎么绕过去。",
       "category": "ios",
-      "tags": ["SwiftUI", "iOS"],
+      "tags": [
+        "SwiftUI",
+        "iOS"
+      ],
       "pinned": false,
-      "added": "2026-08-03"
+      "added": "2026-08-03",
+      "tone": 1
     },
     {
       "id": "l-browser-agent-x",
@@ -67,9 +103,14 @@
       "url": "https://github.com/nnkiirue99-maker/browser-agent-x-tool-screenshots",
       "desc": "浏览器 Agent 发推的实践指南和参考实现，Web 与 SwiftUI 端都能正确截取工具截图。",
       "category": "agent",
-      "tags": ["Agent", "浏览器", "SwiftUI"],
+      "tags": [
+        "Agent",
+        "浏览器",
+        "SwiftUI"
+      ],
       "pinned": false,
-      "added": "2026-08-12"
+      "added": "2026-08-12",
+      "tone": 5
     }
   ]
 }
