@@ -139,18 +139,19 @@
       "tone": 0
     },
     {
-      "tags": [
-        "Prompt Caching",
-        "成本",
-        "Claude API"
-      ],
-      "desc": "把自建聊天系统的单条消息成本从 $0.15 降到 $0.05~0.09：纯静态 system、锚定窗口、动态内容运行时注入、历史图片文字化。",
-      "category": "selfhost",
-      "pinned": false,
-      "cover": "",
       "id": "l-claude-cache",
       "title": "Claude 长对话缓存：一万的读，两三百的写",
       "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/claude-cache-tutorial.md",
+      "desc": "把自建聊天系统的单条消息成本从 $0.15 降到 $0.05~0.09：纯静态 system、锚定窗口、动态内容运行时注入、历史图片文字化。",
+      "category": "selfhost",
+      "tags": [
+        "Prompt",
+        "Caching",
+        "成本",
+        "Claude",
+        "API"
+      ],
+      "pinned": true,
       "added": "2026-06-11",
       "tone": 2
     },
@@ -171,13 +172,14 @@
       "tone": 4
     },
     {
+      "tags": [],
+      "desc": "从零搭建你的私⼈ AI 前端：完整教程",
+      "category": "selfhost",
+      "pinned": true,
+      "cover": "",
       "id": "l-9uloggi1c",
       "title": "自建前端教程",
       "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/ai-frontend-tutorial.md",
-      "desc": "从零搭建你的私⼈ AI 前端：完整教程",
-      "category": "selfhost",
-      "tags": [],
-      "pinned": true,
       "added": "2026-12-09"
     }
   ]
