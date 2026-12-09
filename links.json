@@ -123,49 +123,62 @@
       "tone": 5
     },
     {
-      "id": "l-chat-file-choices",
-      "title": "给聊天应用加文件收发与选择器",
-      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/chat-file-and-choices.md",
-      "desc": "Flask + SQLite 自建聊天应用里，让 AI 发 html/md 文件、读用户上传的文件、像 Claude.ai 那样给出可点的选项按钮。重点讲每一步为什么这么设计。",
-      "category": "selfhost",
       "tags": [
         "Flask",
         "SSE",
         "Claude API"
       ],
+      "desc": "Flask + SQLite 自建聊天应用里，让 AI 发 html/md 文件、读用户上传的文件、像 Claude.ai 那样给出可点的选项按钮。重点讲每一步为什么这么设计。",
+      "category": "selfhost",
       "pinned": false,
+      "cover": "",
+      "id": "l-chat-file-choices",
+      "title": "给聊天应用加文件收发与选择器",
+      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/chat-file-and-choices.md",
       "added": "2026-12-10",
       "tone": 0
     },
     {
-      "id": "l-claude-cache",
-      "title": "Claude 长对话缓存：一万的读，两三百的写",
-      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/claude-cache-tutorial.md",
-      "desc": "把自建聊天系统的单条消息成本从 $0.15 降到 $0.05~0.09：纯静态 system、锚定窗口、动态内容运行时注入、历史图片文字化。",
-      "category": "selfhost",
       "tags": [
         "Prompt Caching",
         "成本",
         "Claude API"
       ],
+      "desc": "把自建聊天系统的单条消息成本从 $0.15 降到 $0.05~0.09：纯静态 system、锚定窗口、动态内容运行时注入、历史图片文字化。",
+      "category": "selfhost",
       "pinned": false,
+      "cover": "",
+      "id": "l-claude-cache",
+      "title": "Claude 长对话缓存：一万的读，两三百的写",
+      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/claude-cache-tutorial.md",
       "added": "2026-06-11",
       "tone": 2
     },
     {
-      "id": "l-imagen-guide",
-      "title": "Imagen 图像生成模块部署手册",
-      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/imagen-deployment-guide.md",
-      "desc": "站内图像生成工作台从零部署：接任意 OpenAI-compatible 图像接口，多配置切换、文生图、图生图、异步任务、历史记录，附运维和排错。",
-      "category": "selfhost",
       "tags": [
         "部署",
         "Flask",
         "图像生成"
       ],
+      "desc": "站内图像生成工作台从零部署：接任意 OpenAI-compatible 图像接口，多配置切换、文生图、图生图、异步任务、历史记录，附运维和排错。",
+      "category": "selfhost",
       "pinned": false,
+      "cover": "",
+      "id": "l-imagen-guide",
+      "title": "Imagen 图像生成模块部署手册",
+      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/imagen-deployment-guide.md",
       "added": "2026-06-29",
       "tone": 4
+    },
+    {
+      "id": "l-9uloggi1c",
+      "title": "自建前端教程",
+      "url": "https://github.com/nnkiirue99-maker/tutorials/blob/main/docs/ai-frontend-tutorial.md",
+      "desc": "从零搭建你的私⼈ AI 前端：完整教程",
+      "category": "selfhost",
+      "tags": [],
+      "pinned": true,
+      "added": "2026-12-09"
     }
   ]
 }
