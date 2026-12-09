@@ -62,6 +62,8 @@ button { cursor:pointer; border:none; background:none; }
 .hero::before { content:''; position:absolute; inset:0 -50vw; z-index:-1; background-image:radial-gradient(rgba(30,20,23,0.13) 1px, transparent 1.2px); background-size:22px 22px; -webkit-mask-image:radial-gradient(ellipse 55% 75% at 50% 40%, #000 20%, transparent 75%); mask-image:radial-gradient(ellipse 55% 75% at 50% 40%, #000 20%, transparent 75%); }
 .chip { display:inline-flex; align-items:center; gap:8px; height:28px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-size:12px; color:var(--ink-2); }
 .chip::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--pink); }
+body.admin .hero h1, body.admin .hero p, body.admin .hero .chip { cursor:pointer; border-radius:10px; outline:2px dashed transparent; outline-offset:6px; transition:outline-color .15s; }
+body.admin .hero h1:hover, body.admin .hero p:hover, body.admin .hero .chip:hover { outline-color:var(--pink); }
 .hero h1 { font-family:var(--display); font-weight:700; font-size:clamp(40px,7.2vw,76px); line-height:1.04; letter-spacing:-0.035em; margin:26px auto 20px; max-width:14ch; white-space:pre-line; }
 .hero p { max-width:520px; margin:0 auto; font-size:16.5px; color:var(--ink-2); line-height:1.65; }
 .hero .cta { display:flex; gap:10px; justify-content:center; margin-top:32px; flex-wrap:wrap; }
@@ -195,6 +197,12 @@ body.reading .hero, body.reading #list { display:none; }
 .r-state { padding:80px 0; text-align:center; color:var(--muted); font-size:14px; }
 .r-state .loading { padding:0; }
 
+.r-body.single { grid-template-columns:minmax(0,1fr); }
+.pdf { max-width:880px; margin:0 auto; }
+.pdf-page { position:relative; background:#fff; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 6px 18px rgba(30,20,23,0.05); margin-bottom:18px; overflow:hidden; scroll-margin-top:84px; }
+.pdf-page canvas { display:block; width:100%; height:auto; }
+.pdf-page::after { content:attr(data-n); position:absolute; right:10px; bottom:8px; font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+
 /* markdown */
 .md { max-width:740px; font-size:16px; line-height:1.78; color:#2E2226; word-wrap:break-word; }
 .md > *:first-child { margin-top:0 !important; }
@@ -326,7 +334,7 @@ const TONE_NAMES = ['浅粉', '玫瑰', '墨色', '奶油', '主粉', '深玫'];
 
 /* ---------- state ---------- */
 let data = { site:{}, categories:[], links:[] };
-let sha = null, token = null, admin = false, saving = false;
+let sha = null, token = null, admin = false, saving = false, lastRaw = '';
 let filter = 'all', query = '', sort = 'default';
 
 /* ---------- helpers ---------- */
@@ -368,6 +376,7 @@ function toast(msg, bad) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast' + (bad ? ' bad' : ''), bad ? 4200 : 2600);
 }
 const b64decode = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const bytesToB64 = b => { let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
 const b64encode = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
 
 function normalize(d) {
@@ -391,7 +400,7 @@ async function gh(path, opts = {}) {
 }
 async function loadFromApi() {
   const f = await gh(`/contents/${DATA_PATH}?ref=${BRANCH}`);
-  sha = f.sha; data = normalize(JSON.parse(b64decode(f.content)));
+  sha = f.sha; lastRaw = b64decode(f.content); data = normalize(JSON.parse(lastRaw));
 }
 async function loadPublic() {
   const res = await fetch(DATA_PATH + '?t=' + Date.now(), { cache:'no-store' });
@@ -414,7 +423,7 @@ async function commit(mutator, message) {
   } catch (e) {
     if (e.status === 409 || e.status === 422) { try { await loadFromApi(); render(); } catch {} toast('数据刚在别处改过，已刷新，请再操作一次', true); }
     else if (e.status === 401) { logout(true); toast('令牌失效，请重新登录', true); }
-    else if (e.status === 403 || e.status === 404) toast('没有写入权限：令牌需要本仓库的 Contents 读写', true);
+    else if (e.status === 403 || e.status === 404) roNotice();
     else toast('保存失败：' + e.message, true);
     return false;
   } finally { saving = false; document.body.style.cursor = ''; }
@@ -474,7 +483,7 @@ function card(l) {
     h('div', { class:'cover', style:{ '--c-bg':bg, '--c-fg':fg } },
       img ? h('img', { src:img, alt:'', loading:'lazy', referrerpolicy:'no-referrer' })
           : h('div', { class:'cover-in' },
-              h('div', { class:'c-top' }, h('span', {}, '№ ' + String(l._n).padStart(2, '0')), h('span', {}, isFile ? fileName(src) : hostOf(l.url))),
+              h('div', { class:'c-top' }, h('span', {}, '№ ' + String(l._n).padStart(2, '0')), h('span', {}, isFile ? fileName(src) : src ? hostOf(l.url) : hostOf(l.url) + ' ↗')),
               h('div', { class:'c-rule' }),
               h('div', { class:'c-title' }, l.title),
               tags && h('div', { class:'c-tags' }, tags)),
@@ -489,7 +498,8 @@ function card(l) {
 }
 
 /* ---------- markdown sources ---------- */
-const MD_RE = /\.(md|markdown|mdx)$/i;
+const DOC_RE = /\.(md|markdown|mdx|pdf)$/i;
+const kindOf = name => /\.pdf$/i.test(name) ? 'pdf' : 'md';
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 function resolveSource(url) {
   let u; try { u = new URL(url); } catch { return null; }
@@ -497,13 +507,13 @@ function resolveSource(url) {
   let p; try { p = u.pathname.split('/').filter(Boolean).map(decodeURIComponent); } catch { return null; }
   if (u.hostname === 'github.com' && p.length >= 2) {
     const owner = p[0], repo = p[1].replace(/\.git$/, '');
-    if (p.length === 2) return { owner, repo, ref:'HEAD', path:null, dir:'' };
-    if (p[2] === 'tree' && p.length >= 4) return { owner, repo, ref:p[3], path:null, dir:p.slice(4).join('/') };
-    if (p[2] === 'blob' && p.length >= 5 && MD_RE.test(p[p.length - 1])) return { owner, repo, ref:p[3], path:p.slice(4).join('/') };
+    if (p.length === 2) return { kind:'md', owner, repo, ref:'HEAD', path:null, dir:'' };
+    if (p[2] === 'tree' && p.length >= 4) return { kind:'md', owner, repo, ref:p[3], path:null, dir:p.slice(4).join('/') };
+    if (p[2] === 'blob' && p.length >= 5 && DOC_RE.test(p[p.length - 1])) return { kind:kindOf(p[p.length - 1]), owner, repo, ref:p[3], path:p.slice(4).join('/') };
     return null;
   }
-  if (u.hostname === 'raw.githubusercontent.com' && p.length >= 4 && MD_RE.test(p[p.length - 1])) return { owner:p[0], repo:p[1], ref:p[2], path:p.slice(3).join('/') };
-  if (MD_RE.test(p[p.length - 1] || '')) return { raw:u.href };
+  if (u.hostname === 'raw.githubusercontent.com' && p.length >= 4 && DOC_RE.test(p[p.length - 1])) return { kind:kindOf(p[p.length - 1]), owner:p[0], repo:p[1], ref:p[2], path:p.slice(3).join('/') };
+  if (DOC_RE.test(p[p.length - 1] || '')) return { kind:kindOf(p[p.length - 1]), raw:u.href };
   return null;
 }
 const fileName = s => decodeURIComponent((s.path || s.raw || '').split('/').pop() || '');
@@ -560,21 +570,33 @@ async function openReader(meta, src) {
   document.body.classList.add('reading');
   document.title = meta.title + ' · ' + (data.site.brand || '开源教程');
   scrollTo(0, 0);
+  stopPdf();
   if (tocObs) { tocObs.disconnect(); tocObs = null; }
   const article = h('article', { class:'md' });
   const toc = h('nav', { class:'toc', 'aria-label':'目录' });
   const state = h('div', { class:'r-state' }, h('div', { class:'loading' }, 'LOADING'));
   const titleEl = h('h1', {}, meta.title);
+  let metaEl, body;
   const openLabel = /github(usercontent)?\.com$/.test(hostOf(meta.url)) ? '在 GitHub 打开 ↗' : '打开原文 ↗';
   $('#reader').replaceChildren(
     h('header', { class:'r-head' },
       h('button', { class:'btn btn-fill btn-sm r-back', onclick:goHome }, '← 全部教程'),
-      h('div', { class:'r-meta' }, meta.n && h('span', {}, '№ ' + String(meta.n).padStart(2, '0')), meta.category && h('span', {}, meta.category),
+      metaEl = h('div', { class:'r-meta' }, meta.n && h('span', {}, '№ ' + String(meta.n).padStart(2, '0')), meta.category && h('span', {}, meta.category),
         h('span', {}, src.raw || src.path ? fileName(src) : `${src.owner}/${src.repo}`)),
       titleEl,
       meta.desc && h('p', {}, meta.desc),
-      h('div', { class:'cta' }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, openLabel))),
-    h('div', { class:'r-body' }, h('div', { style:{ minWidth:'0' } }, state, article), toc));
+      h('div', { class:'cta' }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, openLabel),
+        src.kind === 'pdf' && h('a', { class:'btn btn-fill', href:pdfUrl(src), target:'_blank', rel:'noopener noreferrer' }, '下载 PDF'))),
+    body = h('div', { class:'r-body' }, h('div', { style:{ minWidth:'0' } }, state, article), toc));
+  if (src.kind === 'pdf') {
+    try { await renderPdf(src, { state, article, toc, body, metaEl, seq }); }
+    catch (e) {
+      if (seq !== readSeq) return;
+      state.replaceChildren(h('div', {}, 'PDF 没能在这里打开' + (e && e.status === 404 ? '（文件不存在）' : '，可能是对方网站不允许别的网页读取') + '。'),
+        h('div', { style:{ marginTop:'18px' } }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, '直接打开 PDF ↗')));
+    }
+    return;
+  }
   let doc;
   try { doc = await fetchMarkdown(src); }
   catch (e) {
@@ -599,7 +621,7 @@ async function openReader(meta, src) {
     const [pathPart, frag] = val.split('#');
     const path = joinPath(dir, pathPart); if (path == null) return null;
     if (forImage) return rawUrl(src, path);
-    if (MD_RE.test(path)) return '#/doc/' + encodeURIComponent(blobUrl(src, path));
+    if (DOC_RE.test(path)) return '#/doc/' + encodeURIComponent(blobUrl(src, path));
     return blobUrl(src, path) + (frag ? '#' + frag : '');
   };
   article.querySelectorAll('img').forEach(img => {
@@ -635,6 +657,75 @@ async function openReader(meta, src) {
   }
 }
 
+
+/* ---------- pdf ---------- */
+let pdfLib = null, pdfDoc = null, pdfObs = null;
+const pdfUrl = s => s.raw || rawUrl(s, s.path);
+async function loadPdfLib() {
+  if (!pdfLib) {
+    pdfLib = await import(new URL('vendor/pdf.min.js', location.href).href);
+    pdfLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.js', location.href).href;
+  }
+  return pdfLib;
+}
+function stopPdf() {
+  if (pdfObs) { pdfObs.disconnect(); pdfObs = null; }
+  if (pdfDoc) { pdfDoc.destroy(); pdfDoc = null; }
+}
+async function renderPdf(src, ui) {
+  const lib = await loadPdfLib();
+  const doc = await lib.getDocument({ url:pdfUrl(src), isEvalSupported:false }).promise;
+  if (ui.seq !== readSeq) { doc.destroy(); return; }
+  pdfDoc = doc;
+  const first = await doc.getPage(1); const v1 = first.getViewport({ scale:1 });
+  ui.state.remove(); ui.article.className = 'pdf';
+  ui.metaEl.append(h('span', {}, doc.numPages + ' 页'));
+  const boxes = [];
+  for (let i = 1; i <= doc.numPages; i++) boxes.push(h('div', { class:'pdf-page', 'data-n':String(i), style:{ aspectRatio:`${v1.width} / ${v1.height}` } }));
+  ui.article.append(...boxes);
+  // Only pages near the screen keep a canvas, so long PDFs stay light on phones.
+  pdfObs = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      const box = en.target;
+      if (en.isIntersecting && !box.firstChild && !box.dataset.busy) drawPage(doc, box, ui.seq);
+      else if (!en.isIntersecting && box.firstChild) box.firstChild.remove();
+    }
+  }, { rootMargin:'1200px 0px' });
+  boxes.forEach(b => pdfObs.observe(b));
+  // outline → table of contents
+  let outline = null; try { outline = await doc.getOutline(); } catch {}
+  const items = [];
+  const walk = (list, depth) => { for (const it of list || []) { if (items.length >= 60) return; items.push({ it, depth }); if (depth < 1) walk(it.items, depth + 1); } };
+  walk(outline, 0);
+  if (ui.seq !== readSeq) return;
+  if (items.length < 2) { ui.body.classList.add('single'); ui.toc.remove(); return; }
+  const links = items.map(({ it, depth }) => h('a', { href:'#', class:depth ? 'l3' : '', onclick:async e => {
+    e.preventDefault();
+    try {
+      const dest = typeof it.dest === 'string' ? await doc.getDestination(it.dest) : it.dest;
+      const idx = await doc.getPageIndex(dest[0]);
+      boxes[idx] && boxes[idx].scrollIntoView({ behavior:'smooth' });
+    } catch {}
+  } }, it.title));
+  ui.toc.replaceChildren(h('div', { class:'toc-label' }, 'CONTENTS'), ...links);
+}
+async function drawPage(doc, box, seq) {
+  box.dataset.busy = '1';
+  try {
+    const page = await doc.getPage(+box.dataset.n);
+    if (seq !== readSeq) return;
+    const v0 = page.getViewport({ scale:1 });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let scale = (box.clientWidth || 800) / v0.width * dpr;
+    scale = Math.min(scale, Math.sqrt(4e6 / (v0.width * v0.height))); // cap ~4 MP per page
+    const vp = page.getViewport({ scale });
+    const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    box.style.aspectRatio = `${v0.width} / ${v0.height}`;
+    await page.render({ canvasContext:c.getContext('2d'), viewport:vp }).promise;
+    if (seq === readSeq && !box.firstChild) box.append(c);
+  } catch {} finally { delete box.dataset.busy; }
+}
+
 /* ---------- router ---------- */
 function route() {
   const hs = location.hash; let m;
@@ -652,7 +743,7 @@ function route() {
     return openReader({ title:fileName(src) || 'README', url, titleFromDoc:true }, src);
   }
   if (document.body.classList.contains('reading')) {
-    readSeq++; if (tocObs) { tocObs.disconnect(); tocObs = null; }
+    readSeq++; stopPdf(); if (tocObs) { tocObs.disconnect(); tocObs = null; }
     document.body.classList.remove('reading'); $('#reader').replaceChildren();
     document.title = data.site.brand || '开源教程';
     requestAnimationFrame(() => scrollTo(0, homeScroll));
@@ -679,14 +770,30 @@ const field = (label, input, hint) => h('div', { class:'field' }, h('label', {},
 const cancelBtn = close => h('button', { class:'btn btn-fill', onclick:close }, '取消');
 
 /* ---------- login ---------- */
+const TOKEN_SETTINGS = 'https://github.com/settings/personal-access-tokens';
+function roNotice() {
+  modal('没有写入权限', `${RO_TEXT()}`, null, close => [cancelBtn(close), h('a', { class:'btn btn-ink', href:TOKEN_SETTINGS, target:'_blank', rel:'noopener', onclick:close }, '去改令牌权限')]);
+}
+const RO_TEXT = () => `这个令牌只能读、不能写。到 GitHub 令牌设置里把 Contents 改成 Read and write（默认是 Read-only），Repository access 选 Only select → ${REPO.repo}。`;
+/* A PUT with a wrong sha writes nothing: GitHub answers 409/422 if the token may write, 403/404 if not. */
+async function checkWrite() {
+  try {
+    await gh(`/contents/${DATA_PATH}`, { method:'PUT', headers:{ 'Content-Type':'application/json' },
+      body:JSON.stringify({ message:'write check', content:b64encode(lastRaw), sha:'0'.repeat(40), branch:BRANCH }) });
+    await loadFromApi(); // should not happen; content was identical anyway
+  } catch (e) {
+    if (e.status === 403 || e.status === 404) throw Object.assign(new Error('read only'), { status:'ro' });
+    if (e.status !== 409 && e.status !== 422) throw e;
+  }
+}
 function openLogin() {
   const inp = h('input', { class:'input', type:'password', placeholder:'github_pat_…', autocomplete:'off', spellcheck:'false' });
   const remember = h('input', { type:'checkbox' });
   const err = h('div', { class:'err' });
   const steps = h('ol', { class:'steps' },
-    h('li', {}, h('span', {}, '打开 ', h('a', { href:'https://github.com/settings/personal-access-tokens/new', target:'_blank', rel:'noopener' }, '新建 Fine-grained 令牌'))),
+    h('li', {}, h('span', {}, '打开 ', h('a', { href:'https://github.com/settings/personal-access-tokens/new', target:'_blank', rel:'noopener' }, '新建 Fine-grained 令牌'), '，有效期可以选 1 年')),
     h('li', {}, h('span', {}, 'Repository access：', h('code', {}, 'Only select'), ' → ', h('code', {}, REPO.repo))),
-    h('li', {}, h('span', {}, 'Permissions → Contents：', h('code', {}, 'Read and write'))),
+    h('li', {}, h('span', {}, 'Repository permissions → Contents 改成 ', h('code', {}, 'Read and write'), '（加上时默认是只读，一定要改）')),
     h('li', {}, h('span', {}, '生成后粘贴到下面')));
   let btn;
   const go = async () => {
@@ -698,11 +805,12 @@ function openLogin() {
       const r = await gh('');
       if (r.permissions && r.permissions.push === false) throw Object.assign(new Error('no push'), { status:403 });
       await loadFromApi();
+      await checkWrite();
       (remember.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
       enterAdmin(); close(); toast('已进入开发者模式');
     } catch (e) {
       token = null;
-      err.textContent = e.status === 'owner' ? `只有 ${REPO.owner} 本人的令牌可以登录` : e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
+      err.textContent = e.status === 'ro' ? RO_TEXT() : e.status === 'owner' ? `只有 ${REPO.owner} 本人的令牌可以登录` : e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
     } finally { btn.disabled = false; }
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -741,6 +849,7 @@ function editLink(existing) {
   const err = h('div', { class:'err' });
   const fetchBtn = h('button', { class:'btn btn-fill', type:'button', style:{ height:'40px' }, onclick:async () => {
     const srcx = resolveSource(url.value.trim());
+    if (srcx && srcx.kind === 'pdf') { if (!title.value.trim()) title.value = fileName(srcx).replace(/\.pdf$/i, '').slice(0, 80); return; }
     if (srcx && (srcx.path || srcx.raw)) {
       fetchBtn.disabled = true; err.textContent = '';
       try { fillFromMarkdown((await fetchMarkdown(srcx)).text); } catch (e) { err.textContent = '读取失败：' + e.message; }
@@ -770,19 +879,24 @@ function editLink(existing) {
   };
   let pending = null;
   const fileName2 = h('span', { class:'hint', style:{ margin:'0 0 0 4px' } });
-  const fileInp = h('input', { type:'file', accept:'.md,.markdown,text/markdown,text/plain', style:{ display:'none' }, onchange:async e => {
+  const fileInp = h('input', { type:'file', accept:'.pdf,.md,.markdown,application/pdf,text/markdown', style:{ display:'none' }, onchange:async e => {
     const f = e.target.files[0]; if (!f) return;
-    if (f.size > 900 * 1024) { err.textContent = '文件太大了（上限 900KB）'; return; }
-    pending = { name:f.name, text:await f.text() };
+    const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+    if (!isPdf && !/\.(md|markdown)$/i.test(f.name)) { err.textContent = '只支持 PDF 和 .md 文件'; return; }
+    if (f.size > (isPdf ? 25 : 1) * 1024 * 1024) { err.textContent = isPdf ? 'PDF 太大了（上限 25MB），先压缩一下' : '文件太大了（上限 1MB）'; return; }
+    pending = isPdf ? { name:f.name, kind:'pdf', bytes:new Uint8Array(await f.arrayBuffer()) } : { name:f.name, kind:'md', text:await f.text() };
     fileName2.textContent = '保存时上传：' + f.name;
     url.value = ''; url.placeholder = '保存时自动生成';
-    fillFromMarkdown(pending.text); err.textContent = '';
+    if (isPdf) { if (!title.value.trim()) title.value = f.name.replace(/\.pdf$/i, '').slice(0, 80); }
+    else fillFromMarkdown(pending.text);
+    err.textContent = '';
   } });
-  const upBtn = h('button', { class:'btn btn-fill btn-sm', type:'button', onclick:() => fileInp.click() }, '上传 .md 文件');
+  const upBtn = h('button', { class:'btn btn-fill btn-sm', type:'button', onclick:() => fileInp.click() }, '上传 PDF / .md');
   const uploadDoc = async () => {
-    let base = pending.name.replace(/\.(md|markdown)$/i, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'doc';
-    const body = b64encode(pending.text);
-    for (const path of [`docs/${base}.md`, `docs/${base}-${Date.now().toString(36)}.md`]) {
+    const ext = pending.kind === 'pdf' ? 'pdf' : 'md';
+    const base = pending.name.replace(/\.(md|markdown|pdf)$/i, '').normalize('NFC').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'doc';
+    const body = pending.kind === 'pdf' ? bytesToB64(pending.bytes) : b64encode(pending.text);
+    for (const path of [`docs/${base}.${ext}`, `docs/${base}-${Date.now().toString(36)}.${ext}`]) {
       if (DEMO) return `https://github.com/${REPO.owner}/${REPO.repo}/blob/${BRANCH}/${path}`;
       try {
         await gh(`/contents/${encPath(path)}`, { method:'PUT', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ message:'上传文档：' + path, content:body, branch:BRANCH }) });
@@ -796,7 +910,7 @@ function editLink(existing) {
       if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
       err.textContent = '正在上传文档…';
       try { url.value = await uploadDoc(); pending = null; fileName2.textContent = '已上传'; err.textContent = ''; }
-      catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : e.status === 403 ? '没有写入权限' : e.message); return; }
+      catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : (e.status === 403 || e.status === 404) ? RO_TEXT() : e.message); return; }
     }
     const u = safeUrl(url.value.trim());
     if (!u) { err.textContent = '链接要以 http:// 或 https:// 开头'; return; }
@@ -819,8 +933,8 @@ function editLink(existing) {
   };
   modal(existing ? '编辑教程' : '添加教程', existing ? null : '贴上 GitHub 仓库链接，点「读取」自动填标题和简介。',
     h('div', {},
-      field('链接', h('div', { class:'row' }, url, fetchBtn), 'GitHub 仓库会显示 README；.md 文件链接会直接显示文档。'),
-      !existing && h('div', { class:'field', style:{ marginTop:'-6px' } }, h('div', { class:'row' }, upBtn, fileName2, fileInp), h('div', { class:'hint' }, '没有链接也行：上传本地 .md，会存进本仓库的 docs/ 文件夹。文中的图片请用网络链接。')),
+      field('链接', h('div', { class:'row' }, url, fetchBtn), 'GitHub 仓库显示 README，PDF / .md 链接在站内直接看；Claude 分享链接等其他网址会在新标签页打开。'),
+      !existing && h('div', { class:'field', style:{ marginTop:'-6px' } }, h('div', { class:'row' }, upBtn, fileName2, fileInp), h('div', { class:'hint' }, '没有链接也行：上传本地 PDF 或 .md，会存进本仓库的 docs/ 文件夹，点开就能在站内看。')),
       field('标题', title), field('简介', desc),
       h('div', { class:'two' }, field('分类', cat), field('标签', tags)),
       field('封面颜色', sw),
@@ -882,6 +996,7 @@ function openSite() {
 }
 
 /* ---------- wiring ---------- */
+['#title', '#subtitle', '#chip'].forEach(sel => $(sel).addEventListener('click', () => { if (admin) openSite(); }));
 $('#devLink').addEventListener('click', e => { e.preventDefault(); admin ? toast('已经是开发者模式') : (DEMO ? enterAdmin() : openLogin()); });
 $('#adminbar').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
