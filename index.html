@@ -395,7 +395,7 @@ async function gh(path, opts = {}) {
     cache:'no-store',
   }));
   let body = null; try { body = await res.json(); } catch {}
-  if (!res.ok) { const e = new Error((body && body.message) || ('HTTP ' + res.status)); e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error((body && body.message) || ('HTTP ' + res.status)); e.status = res.status; e.ghMessage = body && body.message; throw e; }
   return body;
 }
 async function loadFromApi() {
@@ -423,7 +423,7 @@ async function commit(mutator, message) {
   } catch (e) {
     if (e.status === 409 || e.status === 422) { try { await loadFromApi(); render(); } catch {} toast('数据刚在别处改过，已刷新，请再操作一次', true); }
     else if (e.status === 401) { logout(true); toast('令牌失效，请重新登录', true); }
-    else if (e.status === 403 || e.status === 404) roNotice();
+    else if (e.status === 403 || e.status === 404) roNotice(e);
     else toast('保存失败：' + e.message, true);
     return false;
   } finally { saving = false; document.body.style.cursor = ''; }
@@ -771,10 +771,22 @@ const cancelBtn = close => h('button', { class:'btn btn-fill', onclick:close }, 
 
 /* ---------- login ---------- */
 const TOKEN_SETTINGS = 'https://github.com/settings/personal-access-tokens';
-function roNotice() {
-  modal('没有写入权限', `${RO_TEXT()}`, null, close => [cancelBtn(close), h('a', { class:'btn btn-ink', href:TOKEN_SETTINGS, target:'_blank', rel:'noopener', onclick:close }, '去改令牌权限')]);
+/* Token form with name, 1-year expiry and Contents: write filled in. Only the repository choice is left to the user. */
+const TOKEN_NEW = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
+  name:'tutorials-site', description:'开源教程页面的开发者模式：只用来改 tutorials 仓库里的链接', expires_in:'366', contents:'write' });
+/* 404 = the token cannot see this repository for writing (repo not selected, or "Public repositories" read-only access).
+   403 = the repository is selected but Contents is still read-only. */
+function roText(e) {
+  const why = e && e.status === 403
+    ? `令牌选中了 ${REPO.repo}，但 Contents 还是只读（Read-only），要改成 Read and write。`
+    : `令牌没有 ${REPO.repo} 的写入权限。最常见的原因：Repository access 停在默认的「Public repositories」，那一项只能读。要改选「Only select repositories」，再在下拉框里选 ${REPO.repo}。`;
+  return why + (e && e.ghMessage ? `（GitHub 原话：${e.ghMessage}）` : '');
 }
-const RO_TEXT = () => `这个令牌只能读、不能写。到 GitHub 令牌设置里把 Contents 改成 Read and write（默认是 Read-only），Repository access 选 Only select → ${REPO.repo}。`;
+function roNotice(e) {
+  modal('没有写入权限', roText(e), null, close => [
+    h('button', { class:'btn btn-fill', onclick:() => { close(); logout(true); openLogin(); } }, '换一个令牌'),
+    h('a', { class:'btn btn-ink', href:TOKEN_SETTINGS, target:'_blank', rel:'noopener', onclick:close }, '去 GitHub 改权限')]);
+}
 /* A PUT with a wrong sha writes nothing: GitHub answers 409/422 if the token may write, 403/404 if not. */
 async function checkWrite() {
   try {
@@ -782,7 +794,7 @@ async function checkWrite() {
       body:JSON.stringify({ message:'write check', content:b64encode(lastRaw), sha:'0'.repeat(40), branch:BRANCH }) });
     await loadFromApi(); // should not happen; content was identical anyway
   } catch (e) {
-    if (e.status === 403 || e.status === 404) throw Object.assign(new Error('read only'), { status:'ro' });
+    if (e.status === 403 || e.status === 404) throw Object.assign(new Error('read only'), { status:'ro', ro:e });
     if (e.status !== 409 && e.status !== 422) throw e;
   }
 }
@@ -791,10 +803,10 @@ function openLogin() {
   const remember = h('input', { type:'checkbox' });
   const err = h('div', { class:'err' });
   const steps = h('ol', { class:'steps' },
-    h('li', {}, h('span', {}, '打开 ', h('a', { href:'https://github.com/settings/personal-access-tokens/new', target:'_blank', rel:'noopener' }, '新建 Fine-grained 令牌'), '，有效期可以选 1 年')),
-    h('li', {}, h('span', {}, 'Repository access：', h('code', {}, 'Only select'), ' → ', h('code', {}, REPO.repo))),
-    h('li', {}, h('span', {}, 'Repository permissions → Contents 改成 ', h('code', {}, 'Read and write'), '（加上时默认是只读，一定要改）')),
-    h('li', {}, h('span', {}, '生成后粘贴到下面')));
+    h('li', {}, h('span', {}, '点 ', h('a', { href:TOKEN_NEW, target:'_blank', rel:'noopener' }, '这个链接新建令牌'), '，名字、有效期和 Contents 读写权限都已经填好了')),
+    h('li', {}, h('span', {}, h('b', {}, 'Repository access 改选 '), h('code', {}, 'Only select repositories'), '，下拉框里勾 ', h('code', {}, REPO.repo), '。默认的 Public repositories 只能读，保存会失败')),
+    h('li', {}, h('span', {}, '确认 Permissions 里有 ', h('code', {}, 'Contents: Read and write'), '，点最下面的 Generate token')),
+    h('li', {}, h('span', {}, '复制生成的令牌，粘贴到下面')));
   let btn;
   const go = async () => {
     const t = inp.value.trim(); if (!t) { err.textContent = '请粘贴令牌'; return; }
@@ -810,7 +822,7 @@ function openLogin() {
       enterAdmin(); close(); toast('已进入开发者模式');
     } catch (e) {
       token = null;
-      err.textContent = e.status === 'ro' ? RO_TEXT() : e.status === 'owner' ? `只有 ${REPO.owner} 本人的令牌可以登录` : e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
+      err.textContent = e.status === 'ro' ? roText(e.ro) : e.status === 'owner' ? `只有 ${REPO.owner} 本人的令牌可以登录` : e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
     } finally { btn.disabled = false; }
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -910,7 +922,7 @@ function editLink(existing) {
       if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
       err.textContent = '正在上传文档…';
       try { url.value = await uploadDoc(); pending = null; fileName2.textContent = '已上传'; err.textContent = ''; }
-      catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : (e.status === 403 || e.status === 404) ? RO_TEXT() : e.message); return; }
+      catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : (e.status === 403 || e.status === 404) ? roText(e) : e.message); return; }
     }
     const u = safeUrl(url.value.trim());
     if (!u) { err.textContent = '链接要以 http:// 或 https:// 开头'; return; }
