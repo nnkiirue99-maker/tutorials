@@ -1,49 +1,51 @@
 /*
- * Design tokens: Native style (see DESIGN.md).
+ * Design tokens.
+ * Layout, type scale, radii, spacing and motion follow the Native style (DESIGN.md).
+ * Colors are the site owner's own rose palette (RueBase "rose" theme), not Native's amber:
+ *   bg #FBF8FA · text #4A3538 / #6A4548 / #B09498 · accent #CF95A6 / #E3BDC8 / #A85A70.
  * Every color, radius, spacing, type size and motion value used by index.html comes from here.
- * Change the look by editing this file, not the components.
  */
 :root {
   color-scheme: light dark;
 
-  /* ---------- color: light ---------- */
-  --canvas: #F6F6F4;           /* warm white page */
-  --well: #ECECE9;             /* recessed fills: tracks, chips, selected tab pill, code */
-  --hairline: #DCDCD8;         /* 0.5pt separators */
-  --ink: #111113;              /* titles, figures, body */
-  --ink-2: #6E6E73;            /* labels, units, sub-lines, icons */
-  --ink-3: #B4B4B9;            /* chevrons, placeholders, minor marks */
-  --tint: #B4791F;             /* the one amber: 2–4 small marks per screen */
-  --glow: #F2C97A;             /* tint as light: glows, primary button fill */
-  --on-glow: #111113;          /* label on glow, both appearances */
-  --mist: #DCE5EB;             /* cool sky at the top */
-  --scenic-mid: #F3EFE8;       /* mist → canvas midpoint on scenic screens */
-  --disc: #FFFBF0;             /* small sun disc in the scenic glow */
+  /* ---------- color: light (rose) ---------- */
+  --canvas: #FBF8FA;           /* page: rose theme background */
+  --well: #F3E9EC;             /* recessed fills: tracks, chips, selected tab pill, code */
+  --hairline: #EEDFE3;         /* separators */
+  --ink: #4A3538;              /* titles, figures, body: rose text */
+  --ink-2: #8A6C72;            /* labels, units, sub-lines: between rose text and muted (4.5:1 on glass) */
+  --ink-3: #B09498;            /* chevrons, placeholders, minor marks: rose muted */
+  --tint: #A85A70;             /* the one accent: rose deep, 2–4 small marks per screen */
+  --glow: #E3BDC8;             /* accent as light: primary button fill, switch on */
+  --on-glow: #4A3538;          /* label on glow, both appearances */
+  --mist: #F3E3E9;             /* soft blush sky at the top */
+  --scenic-mid: #F8EEF1;       /* mist → canvas midpoint: rose bg2 */
+  --disc: #FFF6F8;             /* small sun disc in the scenic glow */
   --glass: rgba(255, 255, 255, 0.72);
   --glass-clear: rgba(255, 255, 255, 0.50);
-  --glass-solid: rgba(255, 255, 255, 0.78);  /* fallback without backdrop-filter */
-  --sheet: rgba(246, 246, 244, 0.94);        /* sheet surface: canvas, frosted */
+  --glass-solid: rgba(255, 255, 255, 0.80);  /* fallback without backdrop-filter */
+  --sheet: rgba(251, 248, 250, 0.94);        /* sheet surface: canvas, frosted */
   --seg-on: #FFFFFF;           /* selected segment / chip */
   --rim-top: rgba(255, 255, 255, 0.95);
   --rim-bottom: rgba(255, 255, 255, 0.25);
-  --scrim: rgba(17, 17, 19, 0.22);
-  --press: rgba(17, 17, 19, 0.04);
+  --scrim: rgba(74, 53, 56, 0.22);
+  --press: rgba(74, 53, 56, 0.04);
   --error: #C2452D;
   --success: #3F7D58;
 
   /* channels for alpha mixing: rgb(var(--x-rgb) / a) */
-  --mist-rgb: 220 229 235;
-  --glow-rgb: 242 201 122;
-  --ink-rgb: 17 17 19;
+  --mist-rgb: 243 227 233;
+  --glow-rgb: 207 149 166;     /* rose accent #CF95A6, used as light */
+  --ink-rgb: 74 53 56;
 
   /* atmosphere strengths */
   --mist-alpha: 0.9;
-  --glow-quiet: 0.34;
-  --glow-scenic: 0.55;
-  --glow-scenic-mid: 0.16;
+  --glow-quiet: 0.30;
+  --glow-scenic: 0.45;
+  --glow-scenic-mid: 0.14;
 
   /* ---------- elevation ---------- */
-  --shadow-panel: 0 10px 30px rgba(17, 17, 19, 0.07);  /* the only shadow */
+  --shadow-panel: 0 10px 30px rgba(74, 53, 56, 0.08);  /* the only shadow */
   --shadow-chip: 0 1px 3px rgba(0, 0, 0, 0.08);        /* selected segment only */
   --blur: 24px;
 
@@ -102,32 +104,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0B0B0D;
-    --well: #2A2A2E;
-    --hairline: #303034;
-    --ink: #F5F5F7;
-    --ink-2: #98989F;
-    --ink-3: #4A4A50;
-    --tint: #E9B45C;
-    --glow: #F3CB84;
-    --mist: #141A20;
-    --scenic-mid: #121216;
-    --disc: #3A3226;
-    --glass: rgba(44, 44, 48, 0.60);
-    --glass-clear: rgba(44, 44, 48, 0.40);
-    --glass-solid: rgba(44, 44, 48, 0.85);
-    --sheet: rgba(22, 22, 25, 0.94);
-    --seg-on: #48484C;
+    --canvas: #151012;
+    --well: #2D2327;
+    --hairline: #3A2D32;
+    --ink: #F8EEF1;
+    --ink-2: #BFA3AA;
+    --ink-3: #6E565C;
+    --tint: #E3A3B5;
+    --glow: #D99AAD;
+    --mist: #24171C;
+    --scenic-mid: #1A1215;
+    --disc: #4A2F38;
+    --glass: rgba(52, 40, 45, 0.60);
+    --glass-clear: rgba(52, 40, 45, 0.40);
+    --glass-solid: rgba(52, 40, 45, 0.88);
+    --sheet: rgba(26, 19, 22, 0.94);
+    --seg-on: #4C3B41;
     --rim-top: rgba(255, 255, 255, 0.18);
     --rim-bottom: rgba(255, 255, 255, 0.04);
     --scrim: rgba(0, 0, 0, 0.45);
     --press: rgba(255, 255, 255, 0.05);
-    --mist-rgb: 20 26 32;
-    --glow-rgb: 243 203 132;
-    --ink-rgb: 245 245 247;
-    --glow-quiet: 0.17;
-    --glow-scenic: 0.28;
-    --glow-scenic-mid: 0.08;
+    --mist-rgb: 36 23 28;
+    --glow-rgb: 217 154 173;
+    --ink-rgb: 248 238 241;
+    --glow-quiet: 0.16;
+    --glow-scenic: 0.24;
+    --glow-scenic-mid: 0.07;
     --shadow-panel: none;   /* in dark the rim does the work */
   }
 }

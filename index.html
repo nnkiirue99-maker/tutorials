@@ -6,9 +6,9 @@
 <title>开源教程</title>
 <meta name="description" content="开源教程与参考实现合集">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#F6F6F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6F6F4'/%3E%3Ccircle cx='22' cy='10' r='6' fill='%23F2C97A'/%3E%3Cpath d='M8 13h10M8 18h16M8 23h12' stroke='%23111113' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FBF8FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151012" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FBF8FA'/%3E%3Ccircle cx='22' cy='10' r='6' fill='%23E3BDC8'/%3E%3Cpath d='M8 13h10M8 18h16M8 23h12' stroke='%234A3538' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="tokens.css">
 <style>
 /* Components. All values come from tokens.css; see DESIGN.md for the rules. */
@@ -153,7 +153,9 @@ body.reading .tabbar { opacity:0; pointer-events:none; transform:translate(-50%,
 
 /* ---------- reader ---------- */
 .screen.reader { max-width:var(--reader-max); }
-.r-eyebrow { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); margin-top:20px; display:flex; flex-wrap:wrap; gap:0 6px; }
+.r-eyebrow { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); margin-top:20px; display:flex; gap:0 6px; white-space:nowrap; min-width:0; }
+.r-eyebrow span { flex-shrink:0; }
+.r-eyebrow span:last-child { flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .r-eyebrow span + span::before { content:'·'; margin-right:6px; }
 .r-title { font-size:var(--fs-large-title); font-weight:700; line-height:1.18; margin-top:6px; word-break:break-word; }
 .r-desc { font-size:var(--fs-sub); color:var(--ink-2); margin-top:8px; line-height:1.5; }
@@ -213,7 +215,7 @@ body.reading .dock { display:flex; }
 .pdf-page { position:relative; border-radius:var(--r-tile); overflow:hidden; background:#fff; box-shadow:var(--shadow-panel); }
 .pdf-page + .pdf-page { margin-top:var(--gap-panel); }
 .pdf-page canvas { display:block; width:100%; height:auto; }
-.pdf-page::after { content:attr(data-n); position:absolute; right:14px; bottom:10px; font-size:var(--fs-caption); color:#B4B4B9; font-variant-numeric:tabular-nums; }
+.pdf-page::after { content:attr(data-n); position:absolute; right:14px; bottom:10px; font-size:var(--fs-caption); color:#B09498; font-variant-numeric:tabular-nums; }
 
 /* ---------- buttons ---------- */
 .btn-primary { width:100%; height:var(--primary-h); border-radius:var(--r-full); background:var(--glow); color:var(--on-glow); font-size:var(--fs-body); font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), var(--shadow-panel); }
