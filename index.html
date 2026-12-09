@@ -161,6 +161,11 @@ body.reading .tabbar { opacity:0; pointer-events:none; transform:translate(-50%,
 .r-desc { font-size:var(--fs-sub); color:var(--ink-2); margin-top:8px; line-height:1.5; }
 .r-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
 .r-tags .chip { cursor:default; }
+.copylink { margin-top:16px; width:100%; height:var(--circle); border-radius:var(--r-full); display:flex; align-items:center; gap:10px; padding:0 7px 0 16px; text-align:left; color:var(--ink); }
+.copylink > .i { color:var(--ink-2); }
+.copylink .u { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--fs-sub); color:var(--ink-2); }
+.copylink .act { display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 12px; border-radius:var(--r-full); background:var(--well); font-size:var(--fs-small); font-weight:600; color:var(--ink); flex-shrink:0; transition:color .2s; }
+.copylink.done .act { color:var(--tint); }
 .r-body { margin-top:28px; }
 .r-grid { display:block; }
 .toc-side { display:none; }
@@ -377,6 +382,9 @@ const P = {
   download:'<path d="M12 4v11.5M7.5 11 12 15.5 16.5 11M5 20h14"/>',
   x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+  copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   github:'<path fill="currentColor" stroke="none" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-1.9 1-2.6-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.5 1 2.6 0 3.8-2.3 4.6-4.5 4.8.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/>',
 };
 const icon = (name, size = 18) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'i'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = P[name]; return s; };
@@ -387,6 +395,13 @@ const today = () => new Date().toISOString().slice(0, 10);
 const clean = (s, n) => String(s || '').trim().slice(0, n);
 const mmdd = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(5, 10) : '';
 
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = h('textarea', { style:{ position:'fixed', top:'-1000px', opacity:'0' } }); ta.value = text; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
+  }
+}
 let toastTimer;
 function toast(msg, bad) {
   const t = $('#toast'); t.textContent = msg; t.className = 'toast glass show' + (bad ? ' bad' : '');
@@ -720,7 +735,7 @@ async function openReader(meta, src) {
   let tocItems = [];
   const tocBtn = h('button', { class:'circle glass press toc-btn', 'aria-label':'目录', title:'目录', style:{ display:'none' }, onclick:() => sheetTOC(tocItems) }, icon('toc', 20));
   const shareBtn = toolbarCircle('share', '复制链接', async () => {
-    try { await navigator.clipboard.writeText(location.href); toast('链接已复制'); } catch { toast('复制失败，可以手动复制地址栏', true); }
+    (await copyText(location.href)) ? toast('本页链接已复制') : toast('复制失败，可以手动复制地址栏', true);
   });
   const eyebrow = h('div', { class:'r-eyebrow' }, meta.category && h('span', {}, meta.category), meta.n && h('span', { class:'tnum' }, '№ ' + String(meta.n).padStart(2, '0')),
     h('span', {}, src.raw || src.path ? fileName(src) : 'README'));
@@ -735,6 +750,7 @@ async function openReader(meta, src) {
         eyebrow, titleEl,
         meta.desc && h('p', { class:'r-desc' }, meta.desc),
         meta.tags && meta.tags.length > 0 && h('div', { class:'r-tags' }, meta.tags.map(t => h('span', { class:'chip' }, t))),
+        copyLinkPill(meta.url, src),
         article,
         h('div', { class:'sign' }, h('b', { html:'rue<em>&amp;</em>imp' }), h('span', {}, '读完啦 · 有问题去 GitHub 提 issue'))),
       side)));
@@ -823,6 +839,21 @@ async function openReader(meta, src) {
     tocObs = new IntersectionObserver(entries => { for (const en of entries) if (en.isIntersecting) markCurrent(heads.indexOf(en.target)); }, { rootMargin:'-80px 0px -70% 0px' });
     heads.forEach(hd => tocObs.observe(hd));
   }
+}
+
+/* Glass capsule under the reader header: shows the source link, one tap copies it. */
+function copyLinkPill(url, src) {
+  const what = !src.raw && !src.path ? '仓库链接' : src.raw && !/github/.test(hostOf(url)) ? '原文链接' : '文件链接';
+  const act = h('span', { class:'act' }, icon('copy', 14), h('span', {}, '复制'));
+  let timer;
+  const btn = h('button', { class:'copylink glass press', 'aria-label':'复制' + what, title:'复制' + what, onclick:async () => {
+    const ok = await copyText(url);
+    if (!ok) return toast('复制失败，可以长按链接手动复制', true);
+    btn.classList.add('done'); act.replaceChildren(icon('check', 14), h('span', {}, '已复制'));
+    toast(what + '已复制');
+    clearTimeout(timer); timer = setTimeout(() => { btn.classList.remove('done'); act.replaceChildren(icon('copy', 14), h('span', {}, '复制')); }, 2000);
+  } }, icon('link', 16), h('span', { class:'u' }, url.replace(/^https?:\/\//, '').replace(/\/$/, '')), act);
+  return btn;
 }
 
 /* ---------- pdf ---------- */
