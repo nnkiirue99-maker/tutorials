@@ -1,0 +1,138 @@
+/*
+ * Design tokens: Native style (see DESIGN.md).
+ * Every color, radius, spacing, type size and motion value used by index.html comes from here.
+ * Change the look by editing this file, not the components.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* ---------- color: light ---------- */
+  --canvas: #F6F6F4;           /* warm white page */
+  --well: #ECECE9;             /* recessed fills: tracks, chips, selected tab pill, code */
+  --hairline: #DCDCD8;         /* 0.5pt separators */
+  --ink: #111113;              /* titles, figures, body */
+  --ink-2: #6E6E73;            /* labels, units, sub-lines, icons */
+  --ink-3: #B4B4B9;            /* chevrons, placeholders, minor marks */
+  --tint: #B4791F;             /* the one amber: 2–4 small marks per screen */
+  --glow: #F2C97A;             /* tint as light: glows, primary button fill */
+  --on-glow: #111113;          /* label on glow, both appearances */
+  --mist: #DCE5EB;             /* cool sky at the top */
+  --scenic-mid: #F3EFE8;       /* mist → canvas midpoint on scenic screens */
+  --disc: #FFFBF0;             /* small sun disc in the scenic glow */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-clear: rgba(255, 255, 255, 0.50);
+  --glass-solid: rgba(255, 255, 255, 0.78);  /* fallback without backdrop-filter */
+  --sheet: rgba(246, 246, 244, 0.94);        /* sheet surface: canvas, frosted */
+  --seg-on: #FFFFFF;           /* selected segment / chip */
+  --rim-top: rgba(255, 255, 255, 0.95);
+  --rim-bottom: rgba(255, 255, 255, 0.25);
+  --scrim: rgba(17, 17, 19, 0.22);
+  --press: rgba(17, 17, 19, 0.04);
+  --error: #C2452D;
+  --success: #3F7D58;
+
+  /* channels for alpha mixing: rgb(var(--x-rgb) / a) */
+  --mist-rgb: 220 229 235;
+  --glow-rgb: 242 201 122;
+  --ink-rgb: 17 17 19;
+
+  /* atmosphere strengths */
+  --mist-alpha: 0.9;
+  --glow-quiet: 0.34;
+  --glow-scenic: 0.55;
+  --glow-scenic-mid: 0.16;
+
+  /* ---------- elevation ---------- */
+  --shadow-panel: 0 10px 30px rgba(17, 17, 19, 0.07);  /* the only shadow */
+  --shadow-chip: 0 1px 3px rgba(0, 0, 0, 0.08);        /* selected segment only */
+  --blur: 24px;
+
+  /* ---------- radius ---------- */
+  --r-track: 4px;
+  --r-ribbon: 8px;     /* ribbons, pictures in rows, code blocks */
+  --r-tile: 24px;      /* tiles, single-row panels, pdf pages */
+  --r-panel: 26px;     /* list panels */
+  --r-hero: 28px;      /* hero / article panels, sheets */
+  --r-full: 9999px;    /* capsules and circles */
+
+  /* ---------- spacing ---------- */
+  --m-hero: 20px;          /* page margin, hero / detail screens */
+  --m-list: 16px;          /* page margin, large-title screens */
+  --gap-panel: 14px;
+  --gap-pair: 12px;
+  --pad-panel: 18px;
+  --row: 54px;
+  --row-two: 66px;
+  --row-single: 72px;
+  --icon-col: 30px;
+  --hero-to-panel: 46px;
+  --circle: 44px;
+  --tabbar-h: 62px;
+  --fab: 62px;
+  --primary-h: 50px;
+  --chip-h: 28px;
+  --seg-h: 32px;
+  --content-max: 560px;    /* home and list column */
+  --reader-max: 720px;     /* reading column */
+  --bottom-room: 120px;    /* content scrolls under the floating bar */
+
+  /* ---------- type ---------- */
+  --font: -apple-system, "SF Pro Text", "PingFang SC", system-ui, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* code blocks only */
+  --fs-hero: 96px;    --fs-hero-unit: 38px;   --ls-hero: -2.4px;
+  --fs-tile: 36px;    --fs-tile-unit: 17px;   --ls-tile: -0.9px;
+  --fs-large-title: 34px;
+  --fs-statement: 20px;
+  --fs-body: 17px;
+  --fs-label: 15px;
+  --fs-sub: 15px;
+  --fs-small: 13px;
+  --fs-caption: 12px;
+  --fs-tab: 10px;
+
+  /* ---------- motion ---------- */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-panel: 300ms;
+  --dur-tab: 250ms;
+  --dur-count: 400ms;
+  --dur-sheet: 320ms;
+  --press-scale: 0.97;
+  --press-opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0B0B0D;
+    --well: #2A2A2E;
+    --hairline: #303034;
+    --ink: #F5F5F7;
+    --ink-2: #98989F;
+    --ink-3: #4A4A50;
+    --tint: #E9B45C;
+    --glow: #F3CB84;
+    --mist: #141A20;
+    --scenic-mid: #121216;
+    --disc: #3A3226;
+    --glass: rgba(44, 44, 48, 0.60);
+    --glass-clear: rgba(44, 44, 48, 0.40);
+    --glass-solid: rgba(44, 44, 48, 0.85);
+    --sheet: rgba(22, 22, 25, 0.94);
+    --seg-on: #48484C;
+    --rim-top: rgba(255, 255, 255, 0.18);
+    --rim-bottom: rgba(255, 255, 255, 0.04);
+    --scrim: rgba(0, 0, 0, 0.45);
+    --press: rgba(255, 255, 255, 0.05);
+    --mist-rgb: 20 26 32;
+    --glow-rgb: 243 203 132;
+    --ink-rgb: 245 245 247;
+    --glow-quiet: 0.17;
+    --glow-scenic: 0.28;
+    --glow-scenic-mid: 0.08;
+    --shadow-panel: none;   /* in dark the rim does the work */
+  }
+}
+
+/* 375pt-class phones */
+@media (max-width: 380px) {
+  :root { --fs-hero: 80px; --fs-hero-unit: 32px; --ls-hero: -2px; --m-hero: 16px; }
+}

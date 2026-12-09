@@ -6,307 +6,300 @@
 <title>开源教程</title>
 <meta name="description" content="开源教程与参考实现合集">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FAF6F5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2323171B'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23CF95A6'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23F3DCE0'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%23F3DCE0'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23E7AFBE'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<meta name="theme-color" content="#F6F6F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6F6F4'/%3E%3Ccircle cx='22' cy='10' r='6' fill='%23F2C97A'/%3E%3Cpath d='M8 13h10M8 18h16M8 23h12' stroke='%23111113' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="tokens.css">
 <style>
-:root {
-  --bg:#FAF6F5; --ink:#1E1417; --ink-2:#4A3A3E; --muted:#8C7B7F; --faint:#B8A9AC;
-  --line:#ECE2E1; --fill:#F1E7E6; --fill-h:#E8DCDB; --white:#FFFFFF;
-  --pink:#CF95A6; --pink-d:#A85A70; --pink-l:#F3DCE0;
-  --danger:#B4474F;
-  --display:'Plus Jakarta Sans','Noto Sans SC',Inter,system-ui,sans-serif;
-  --body:Inter,'Noto Sans SC',system-ui,-apple-system,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-}
-* { box-sizing:border-box; margin:0; padding:0; }
-html { background:var(--bg); overflow-x:hidden; }
-body { min-height:100vh; color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+/* Components. All values come from tokens.css; see DESIGN.md for the rules. */
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { background:var(--canvas); overflow-x:hidden; }
+body { min-height:100vh; color:var(--ink); font-family:var(--font); font-size:var(--fs-body); line-height:1.4; -webkit-font-smoothing:antialiased; overflow-x:clip; position:relative; }
 a { color:inherit; text-decoration:none; }
 button, input, select, textarea { font:inherit; color:inherit; }
 button { cursor:pointer; border:none; background:none; }
-::selection { background:var(--pink-l); }
-.wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+.tnum { font-variant-numeric:tabular-nums; }
+svg.i { display:block; flex-shrink:0; }
 
-/* nav */
-.nav { position:sticky; top:0; z-index:30; background:rgba(250,246,245,0.88); backdrop-filter:saturate(140%) blur(10px); -webkit-backdrop-filter:saturate(140%) blur(10px); border-bottom:1px solid transparent; transition:border-color .2s; }
-.nav.scrolled { border-bottom-color:var(--line); }
-.nav .wrap { height:60px; display:flex; align-items:center; gap:16px; }
-.brand { display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:600; font-size:15px; letter-spacing:-0.01em; }
-.mark { width:22px; height:22px; display:grid; grid-template-columns:1fr 1fr; gap:2px; padding:3px; border-radius:6px; background:var(--ink); }
-.mark i { border-radius:2px; background:var(--pink-l); }
-.mark i:first-child { background:var(--pink); }
-.mark i:last-child { background:#E7AFBE; }
-.nav .grow { flex:1; }
-.nav-link { font-size:13.5px; color:var(--ink-2); padding:6px 4px; }
-.nav-link:hover { color:var(--ink); }
+/* ---------- atmosphere: painted once behind each screen, scrolls with it ---------- */
+.atmo { position:absolute; left:0; right:0; top:0; height:620px; z-index:-1; pointer-events:none; overflow:hidden; }
+.atmo::before, .atmo::after, .atmo i { content:''; position:absolute; }
+.atmo.quiet::before { inset:0 0 auto 0; height:330px; background:linear-gradient(to bottom, rgb(var(--mist-rgb) / var(--mist-alpha)), rgb(var(--mist-rgb) / 0)); }
+.atmo.quiet::after { inset:0; background:radial-gradient(circle 250px at 92% 85px, rgb(var(--glow-rgb) / var(--glow-quiet)), rgb(var(--glow-rgb) / 0)); }
+.atmo.scenic::before { inset:0 0 auto 0; height:580px; background:linear-gradient(to bottom, var(--mist) 0%, var(--scenic-mid) 56%, var(--canvas) 82%); }
+.atmo.scenic::after { inset:0; background:radial-gradient(circle min(50vw, 240px) at 80% 175px, rgb(var(--glow-rgb) / var(--glow-scenic)) 0%, rgb(var(--glow-rgb) / var(--glow-scenic-mid)) 33%, rgb(var(--glow-rgb) / 0) 100%); }
+.atmo.scenic i { width:30px; height:30px; border-radius:50%; background:var(--disc); left:calc(80% - 15px); top:160px; filter:blur(1.5px); }
+.atmo.quiet i { display:none; }
 
-/* buttons */
-.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 18px; border-radius:999px; font-size:13.5px; font-weight:600; letter-spacing:-0.005em; transition:background .15s, transform .15s, color .15s; white-space:nowrap; }
-.btn:active { transform:scale(.98); }
-.btn-ink { background:var(--ink); color:#FBF3F4; }
-.btn-ink:hover { background:#3A2A2F; }
-.btn-fill { background:var(--fill); color:var(--ink); }
-.btn-fill:hover { background:var(--fill-h); }
-.btn-pink { background:var(--pink); color:var(--ink); }
-.btn-pink:hover { background:#C4889A; }
-.btn-danger { background:#F6E3E4; color:var(--danger); }
-.btn-danger:hover { background:var(--danger); color:#fff; }
-.btn-sm { height:32px; padding:0 13px; font-size:12.5px; }
-.btn:disabled { opacity:.45; pointer-events:none; }
+/* ---------- glass ---------- */
+.glass, .glass-clear { position:relative; background:var(--glass-solid); box-shadow:var(--shadow-panel); }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .glass { background:var(--glass); backdrop-filter:blur(var(--blur)) saturate(1.4); -webkit-backdrop-filter:blur(var(--blur)) saturate(1.4); }
+  .glass-clear { background:var(--glass-clear); backdrop-filter:blur(var(--blur)) saturate(1.4); -webkit-backdrop-filter:blur(var(--blur)) saturate(1.4); }
+}
+.glass::before, .glass-clear::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+  background:linear-gradient(to bottom, var(--rim-top), var(--rim-bottom));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
 
-/* hero */
-.hero { position:relative; text-align:center; padding:88px 0 72px; }
-.hero::before { content:''; position:absolute; inset:0 -50vw; z-index:-1; background-image:radial-gradient(rgba(30,20,23,0.13) 1px, transparent 1.2px); background-size:22px 22px; -webkit-mask-image:radial-gradient(ellipse 55% 75% at 50% 40%, #000 20%, transparent 75%); mask-image:radial-gradient(ellipse 55% 75% at 50% 40%, #000 20%, transparent 75%); }
-.chip { display:inline-flex; align-items:center; gap:8px; height:28px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-size:12px; color:var(--ink-2); }
-.chip::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--pink); }
-body.admin .hero h1, body.admin .hero p, body.admin .hero .chip { cursor:pointer; border-radius:10px; outline:2px dashed transparent; outline-offset:6px; transition:outline-color .15s; }
-body.admin .hero h1:hover, body.admin .hero p:hover, body.admin .hero .chip:hover { outline-color:var(--pink); }
-.hero h1 { font-family:var(--display); font-weight:700; font-size:clamp(40px,7.2vw,76px); line-height:1.04; letter-spacing:-0.035em; margin:26px auto 20px; max-width:14ch; white-space:pre-line; }
-.hero p { max-width:520px; margin:0 auto; font-size:16.5px; color:var(--ink-2); line-height:1.65; white-space:pre-line; }
-.hero .cta { display:flex; gap:10px; justify-content:center; margin-top:32px; flex-wrap:wrap; }
+/* panels fade and rise */
+.rise { animation:rise var(--dur-panel) var(--ease) both; }
+@keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .rise { animation:none; } }
 
-/* filters */
-.filters { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
-.pills { display:flex; gap:6px; flex:1; overflow-x:auto; scrollbar-width:none; }
-.pills::-webkit-scrollbar { display:none; }
-.pill { height:34px; padding:0 14px; border-radius:999px; background:var(--fill); font-size:13px; font-weight:500; color:var(--ink-2); white-space:nowrap; transition:background .15s, color .15s; }
-.pill:hover { background:var(--fill-h); }
-.pill .n { color:var(--muted); margin-left:5px; font-weight:400; }
-.pill.on { background:var(--ink); color:#FBF3F4; }
-.pill.on .n { color:var(--faint); }
-.tools { display:flex; gap:6px; flex-shrink:0; }
-.search { position:relative; }
-.search input { height:34px; width:190px; padding:0 14px 0 34px; border:none; border-radius:999px; background:var(--fill); font-size:13px; outline:none; transition:background .15s, width .25s; }
-.search input:focus { background:var(--white); box-shadow:0 0 0 1px var(--line), 0 0 0 4px rgba(207,149,166,0.18); width:230px; }
-.search input::placeholder { color:var(--muted); }
-.search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
-.select { height:34px; padding:0 30px 0 14px; border:none; border-radius:999px; background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%234A3A3E' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; font-size:13px; font-weight:500; color:var(--ink-2); appearance:none; -webkit-appearance:none; cursor:pointer; outline:none; }
-.select:hover { background-color:var(--fill-h); }
+/* press feedback */
+.press { transition:transform .15s var(--ease), opacity .15s; }
+.press:active { transform:scale(var(--press-scale)); opacity:var(--press-opacity); }
 
-/* grid + cards */
-.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px 18px; }
-.item { position:relative; min-width:0; }
-.cover { position:relative; display:block; aspect-ratio:16/10; border-radius:12px; overflow:hidden; background:var(--c-bg); color:var(--c-fg); }
-.cover-in { position:absolute; inset:0; padding:18px 20px; display:flex; flex-direction:column; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
-.item:hover .cover-in, .item:hover .cover img { transform:scale(1.03); }
-.cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
-.c-top { display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11px; letter-spacing:0.02em; opacity:.62; }
-.c-title { margin-top:auto; font-family:var(--display); font-weight:700; font-size:clamp(22px,2.3vw,30px); line-height:1.08; letter-spacing:-0.03em; word-break:break-word; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.c-tags { margin-top:10px; font-family:var(--mono); font-size:11px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.c-rule { position:absolute; right:20px; top:50%; width:38%; height:1px; background:currentColor; opacity:.14; }
-.star { position:absolute; top:12px; right:12px; width:26px; height:26px; border-radius:50%; background:color-mix(in srgb, var(--c-fg) 14%, transparent); color:var(--c-fg); display:grid; place-items:center; z-index:2; }
-.cover:has(.star) .c-top span:last-child { margin-right:32px; }
-.cap { display:flex; align-items:baseline; gap:10px; margin-top:12px; }
-.cap h3 { font-size:14.5px; font-weight:600; letter-spacing:-0.01em; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cap .cat { font-size:12.5px; color:var(--muted); flex-shrink:0; }
-.desc { margin-top:3px; font-size:13px; color:var(--muted); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.stretch { position:absolute; inset:0; z-index:1; border-radius:12px; }
-.stretch:focus-visible { outline:2px solid var(--pink-d); outline-offset:4px; }
-.edit-row { position:relative; z-index:3; display:none; gap:4px; margin-top:10px; }
-body.admin .edit-row { display:flex; }
-.ib { width:30px; height:30px; border-radius:999px; display:grid; place-items:center; background:var(--fill); color:var(--ink-2); transition:background .15s, color .15s; }
-.ib:hover { background:var(--ink); color:#fff; }
-.ib.danger:hover { background:var(--danger); }
+/* ---------- layout ---------- */
+.screen { max-width:var(--content-max); margin:0 auto; padding:0 var(--m-hero) var(--bottom-room); position:relative; }
+.screen.list { padding-left:var(--m-list); padding-right:var(--m-list); }
+.bar { display:flex; align-items:center; gap:10px; padding-top:calc(env(safe-area-inset-top) + 12px); min-height:56px; }
+.bar .grow { flex:1; }
+.circle { width:var(--circle); height:var(--circle); border-radius:var(--r-full); display:grid; place-items:center; color:var(--ink); flex-shrink:0; }
+.pillbtn { height:var(--circle); border-radius:var(--r-full); padding:0 14px; display:inline-flex; align-items:center; gap:7px; font-size:16px; font-weight:600; color:var(--ink); max-width:70%; }
+.pillbtn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pillbtn .i { color:var(--tint); }
 
-.empty { padding:80px 0; text-align:center; color:var(--muted); font-size:14px; }
-.loading { padding:120px 0; text-align:center; font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.1em; }
+.label { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); margin:26px 0 8px 18px; }
+.stack > * + * { margin-top:var(--gap-panel); }
 
-/* footer */
-footer { margin-top:96px; border-top:1px solid var(--line); }
-footer .wrap { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:22px; padding-bottom:28px; font-size:12.5px; color:var(--muted); }
-footer a:hover { color:var(--ink); }
-.wordmark { display:block; text-align:center; font-family:var(--display); font-weight:700; font-size:clamp(84px,21vw,300px); line-height:.82; letter-spacing:-0.06em; color:#F0E5E4; user-select:none; pointer-events:none; padding:0 12px; margin-top:-0.12em; overflow:hidden; white-space:nowrap; }
-.wordmark b { color:#EBCFD6; font-weight:600; }
-.sign { margin-top:56px; padding-top:22px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11.5px; color:var(--muted); }
-.sign .by { font-family:var(--display); font-size:15px; font-weight:700; letter-spacing:-0.02em; color:var(--ink); }
-.sign .by b { color:var(--pink); font-weight:600; }
-.dev { font-family:var(--mono); font-size:11.5px; }
+/* hero block */
+.hero { margin-top:28px; }
+.hero .eyebrow { font-size:17px; font-weight:600; color:var(--ink-2); }
+.figure { display:flex; align-items:baseline; margin-top:2px; line-height:1.05; color:var(--ink); }
+.figure .d { font-size:var(--fs-hero); font-weight:500; letter-spacing:var(--ls-hero); font-variant-numeric:proportional-nums; }
+.figure .u { font-size:var(--fs-hero-unit); font-weight:500; color:var(--ink-2); margin-left:3px; }
+.hero .statement { font-size:var(--fs-statement); font-weight:600; margin-top:6px; line-height:1.3; white-space:pre-line; word-break:break-word; }
+.hero .note { font-size:var(--fs-sub); color:var(--ink-2); margin-top:3px; line-height:1.45; white-space:pre-line; }
+body.admin .editable { cursor:pointer; border-radius:var(--r-ribbon); transition:background .15s; }
+body.admin .editable:hover { background:var(--press); }
 
-/* admin bar */
-.adminbar { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 18px); transform:translateX(-50%); z-index:50; display:none; align-items:center; gap:2px; padding:5px; border-radius:999px; background:var(--ink); color:#FBF3F4; box-shadow:0 10px 30px rgba(30,20,23,0.22); max-width:calc(100vw - 20px); overflow-x:auto; scrollbar-width:none; }
-body.admin .adminbar { display:flex; }
-.adminbar .who { display:flex; align-items:center; gap:7px; padding:0 12px 0 10px; font-family:var(--mono); font-size:11px; color:var(--faint); white-space:nowrap; }
-.adminbar .who::before { content:''; width:6px; height:6px; border-radius:50%; background:#8FD1A9; }
-.ab { height:34px; padding:0 14px; border-radius:999px; font-size:13px; font-weight:500; color:#EBDDE0; white-space:nowrap; }
-.ab:hover { background:rgba(255,255,255,0.1); color:#fff; }
-.ab.add { background:var(--pink); color:var(--ink); font-weight:600; }
-.ab.add:hover { background:#DBA5B5; }
+/* stat tiles */
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap-panel); margin-top:var(--hero-to-panel); }
+.tile { border-radius:var(--r-tile); padding:16px var(--pad-panel); min-width:0; }
+.tile .lab { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); }
+.tile .fig { display:flex; align-items:baseline; margin-top:6px; line-height:1.05; white-space:nowrap; }
+.tile .fig .d { font-size:var(--fs-tile); font-weight:500; letter-spacing:var(--ls-tile); }
+.tile .fig .u { font-size:var(--fs-tile-unit); font-weight:500; color:var(--ink-2); margin:0 6px 0 3px; }
+.tile .fig .u:last-child { margin-right:0; }
+.tile .nt { font-size:var(--fs-sub); color:var(--ink-2); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-/* modal */
-.overlay { position:fixed; inset:0; z-index:100; background:rgba(30,20,23,0.32); display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; transition:opacity .18s; }
-.overlay.show { opacity:1; }
-.modal { width:100%; max-width:500px; max-height:calc(100vh - 32px); overflow-y:auto; background:var(--white); border-radius:18px; padding:26px; box-shadow:0 24px 60px rgba(30,20,23,0.25); transform:translateY(8px); transition:transform .22s cubic-bezier(.2,.7,.2,1); }
-.overlay.show .modal { transform:none; }
-.modal h3 { font-family:var(--display); font-weight:700; font-size:22px; letter-spacing:-0.02em; }
-.modal .sub { font-size:13px; color:var(--muted); margin-top:4px; }
-.modal-body { margin-top:20px; }
-.field { margin-bottom:16px; }
-.field > label { display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:7px; }
-.input { width:100%; height:40px; padding:0 13px; border-radius:10px; border:1px solid transparent; background:var(--fill); font-size:14px; outline:none; transition:background .15s, border-color .15s, box-shadow .15s; }
-textarea.input { height:auto; min-height:80px; padding:10px 13px; resize:vertical; line-height:1.5; }
-select.input { appearance:none; -webkit-appearance:none; background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%234A3A3E' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right:34px; cursor:pointer; }
-.input:focus { background:var(--white); border-color:var(--line); box-shadow:0 0 0 4px rgba(207,149,166,0.2); }
-.hint { font-size:12px; color:var(--muted); margin-top:6px; }
-.row { display:flex; gap:8px; align-items:center; }
-.row .input { flex:1; min-width:0; }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.check { display:flex; align-items:center; gap:9px; font-size:13.5px; color:var(--ink-2); cursor:pointer; user-select:none; }
-.check input { width:16px; height:16px; accent-color:var(--ink); }
-.actions { display:flex; gap:8px; justify-content:flex-end; margin-top:24px; }
-.err { color:var(--danger); font-size:12.5px; min-height:18px; margin-top:6px; }
-.swatches { display:flex; gap:8px; flex-wrap:wrap; }
-.sw { width:30px; height:30px; border-radius:8px; box-shadow:inset 0 0 0 1px rgba(30,20,23,0.08); position:relative; }
-.sw.auto { background:conic-gradient(#F3DCE0 0 25%, #E7AFBE 0 50%, #23171B 0 75%, #F6EDE4 0); }
-.sw.on::after { content:''; position:absolute; inset:-4px; border-radius:11px; border:2px solid var(--ink); }
-.steps { list-style:none; counter-reset:s; margin-bottom:18px; border:1px solid var(--line); border-radius:12px; }
-.steps li { counter-increment:s; display:flex; gap:12px; padding:11px 14px; font-size:13px; color:var(--ink-2); border-top:1px solid var(--line); }
-.steps li:first-child { border-top:none; }
-.steps li::before { content:'0' counter(s); font-family:var(--mono); font-size:11px; color:var(--muted); padding-top:2px; }
-.steps a { color:var(--pink-d); text-decoration:underline; text-underline-offset:3px; }
-.steps code { font-family:var(--mono); font-size:11.5px; background:var(--fill); padding:1px 6px; border-radius:5px; }
-.cat-list { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
-.cat-row { display:flex; gap:6px; align-items:center; }
-.cat-row .input { flex:1; min-width:0; height:36px; }
-.cat-row .cnt { font-family:var(--mono); font-size:11px; color:var(--muted); width:38px; text-align:right; flex-shrink:0; }
+/* list panel + rows */
+.lpanel { border-radius:var(--r-panel); padding:4px 0; }
+.row { position:relative; display:flex; align-items:center; gap:12px; min-height:var(--row); padding:0 var(--pad-panel); color:var(--ink); width:100%; text-align:left; transition:background .15s; }
+.row.two { min-height:var(--row-two); }
+a.row:active, button.row:active { background:var(--press); }
+.lpanel > .row:first-child:active { border-radius:var(--r-panel) var(--r-panel) 0 0; }
+.lpanel > .row:last-child:active { border-radius:0 0 var(--r-panel) var(--r-panel); }
+.lpanel > .row + .row::before, .group > * + *::before { content:''; position:absolute; top:0; right:0; left:60px; height:1px; background:var(--hairline); transform:scaleY(.5); transform-origin:top; }
+.row .ic { width:var(--icon-col); height:var(--icon-col); display:grid; place-items:center; color:var(--ink-2); flex-shrink:0; }
+.row .ic img { width:var(--icon-col); height:var(--icon-col); border-radius:var(--r-ribbon); object-fit:cover; display:block; }
+.row .tx { flex:1; min-width:0; padding:10px 0; }
+.row .t { font-size:var(--fs-body); line-height:22px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .s { font-size:var(--fs-sub); color:var(--ink-2); margin-top:2px; line-height:20px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.row .v { font-size:var(--fs-body); color:var(--ink-2); font-variant-numeric:tabular-nums; flex-shrink:0; }
+.row .chev { color:var(--ink-3); flex-shrink:0; margin-left:-4px; }
+.row.now .ic, .row.now .s { color:var(--tint); }
+.row.now .t, .row.pinned .t { font-weight:600; }
+.row.dim .ic { color:var(--ink-3); }
+.row.dim .t, .row.dim .v { color:var(--ink-2); }
+.row.danger .t { color:var(--error); }
+.row.danger .ic { color:var(--error); }
+.more { width:34px; height:34px; border-radius:var(--r-full); display:grid; place-items:center; color:var(--ink-2); margin-right:-6px; flex-shrink:0; position:relative; z-index:2; }
+.more:active { background:var(--press); }
 
-/* toast */
-.toast { position:fixed; left:50%; top:18px; transform:translate(-50%,-12px); z-index:200; background:var(--ink); color:#FBF3F4; height:38px; display:flex; align-items:center; padding:0 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; white-space:nowrap; max-width:calc(100vw - 24px); overflow:hidden; text-overflow:ellipsis; }
-.toast.show { opacity:1; transform:translate(-50%,0); }
-.toast.bad { background:var(--danger); }
+/* single-row panel */
+.srow { border-radius:var(--r-tile); min-height:var(--row-single); padding:0 var(--pad-panel); display:flex; align-items:center; gap:14px; }
+.srow .ic { width:var(--icon-col); display:grid; place-items:center; color:var(--tint); flex-shrink:0; }
+.srow .tx { flex:1; min-width:0; padding:12px 0; }
+.srow .t { font-size:var(--fs-body); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.srow .s { font-size:var(--fs-sub); color:var(--ink-2); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.srow .chev { color:var(--ink-3); }
 
-/* reader */
-#reader { display:none; }
-body.reading #reader { display:block; }
-body.reading .hero, body.reading #list { display:none; }
-.r-head { padding:40px 0 30px; border-bottom:1px solid var(--line); }
-.r-back { margin-bottom:34px; }
-.r-meta { font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:0.02em; display:flex; gap:14px; flex-wrap:wrap; }
-.r-head h1 { font-family:var(--display); font-weight:700; font-size:clamp(32px,5vw,52px); line-height:1.08; letter-spacing:-0.03em; margin:12px 0 14px; word-break:break-word; }
-.r-head p { color:var(--ink-2); max-width:640px; font-size:16px; }
-.r-head .cta { display:flex; gap:8px; margin-top:22px; flex-wrap:wrap; }
-.r-body { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:64px; padding-top:40px; }
-.toc { position:sticky; top:84px; align-self:start; max-height:calc(100vh - 110px); overflow-y:auto; scrollbar-width:none; }
-.toc-label { font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.08em; margin-bottom:12px; }
-.toc a { display:block; font-size:13px; color:var(--muted); padding:5px 0 5px 12px; border-left:1px solid var(--line); line-height:1.4; transition:color .15s, border-color .15s; }
-.toc a.l3 { padding-left:24px; font-size:12.5px; }
-.toc a:hover { color:var(--ink); }
-.toc a.on { color:var(--ink); border-left-color:var(--pink-d); }
-.r-state { padding:80px 0; text-align:center; color:var(--muted); font-size:14px; }
-.r-state .loading { padding:0; }
+/* large title, segmented control, search, chips */
+.ltitle { font-size:var(--fs-large-title); font-weight:700; margin:8px 0 12px; letter-spacing:.2px; }
+.seg { position:relative; display:flex; height:var(--seg-h); border-radius:var(--r-full); background:var(--well); padding:2px; }
+.seg button { flex:1; position:relative; z-index:1; font-size:var(--fs-small); font-weight:500; color:var(--ink); border-radius:var(--r-full); }
+.seg button.on { font-weight:600; }
+.seg .ind { position:absolute; top:2px; bottom:2px; left:2px; border-radius:var(--r-full); background:var(--seg-on); box-shadow:var(--shadow-chip); transition:transform var(--dur-tab) var(--ease); }
+.search { margin-top:var(--gap-pair); height:var(--circle); border-radius:var(--r-full); display:flex; align-items:center; gap:8px; padding:0 16px; }
+.search .i { color:var(--ink-2); }
+.search input { flex:1; min-width:0; border:none; outline:none; background:transparent; font-size:var(--fs-body); caret-color:var(--tint); }
+.search input::placeholder { color:var(--ink-3); }
+.search input::-webkit-search-cancel-button { -webkit-appearance:none; }
+.search .clear { color:var(--ink-3); display:none; }
+.search.has .clear { display:grid; }
+.chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:var(--gap-pair) calc(var(--m-list) * -1) 0; padding:2px var(--m-list) 4px; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { height:var(--chip-h); padding:0 12px; border-radius:var(--r-full); background:var(--well); font-size:var(--fs-small); font-weight:500; color:var(--ink-2); white-space:nowrap; flex-shrink:0; transition:background .15s, color .15s; }
+.chip .n { margin-left:4px; font-variant-numeric:tabular-nums; color:var(--ink-3); }
+.chip.on { background:var(--seg-on); color:var(--ink); box-shadow:var(--shadow-chip); }
+.chip.on .n { color:var(--ink-2); }
+.empty { padding:56px 18px; text-align:left; font-size:var(--fs-sub); color:var(--ink-2); }
+.foot { margin:28px 0 0 18px; font-size:var(--fs-small); color:var(--ink-2); }
+.wordmark { margin:34px -6px 0; font-size:clamp(92px, 27vw, 150px); font-weight:500; letter-spacing:-0.05em; line-height:.9; color:rgb(var(--ink-rgb) / .055); user-select:none; pointer-events:none; white-space:nowrap; }
+.wordmark b { font-weight:500; color:rgb(var(--glow-rgb) / .55); }
 
-.r-body.single { grid-template-columns:minmax(0,1fr); }
-.pdf { max-width:880px; margin:0 auto; }
-.pdf-page { position:relative; background:#fff; border-radius:6px; box-shadow:0 0 0 1px var(--line), 0 6px 18px rgba(30,20,23,0.05); margin-bottom:18px; overflow:hidden; scroll-margin-top:84px; }
-.pdf-page canvas { display:block; width:100%; height:auto; }
-.pdf-page::after { content:attr(data-n); position:absolute; right:10px; bottom:8px; font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+/* ---------- floating tab bar ---------- */
+.tabbar { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 20px); transform:translateX(-50%); z-index:40; display:flex; gap:10px; transition:opacity .2s, transform .25s var(--ease); }
+body.reading .tabbar { opacity:0; pointer-events:none; transform:translate(-50%, 20px); }
+.tabs { height:var(--tabbar-h); border-radius:var(--r-full); padding:4px; display:flex; }
+.tab { position:relative; z-index:1; width:86px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:var(--fs-tab); font-weight:600; color:var(--ink); border-radius:var(--r-full); }
+.tab.on { color:var(--tint); }
+.tabs .ind { position:absolute; top:4px; bottom:4px; left:4px; width:86px; border-radius:var(--r-full); background:var(--well); transition:transform var(--dur-tab) var(--ease); }
+.fab { width:var(--fab); height:var(--fab); border-radius:var(--r-full); display:grid; place-items:center; color:var(--ink); }
+.fab.main { background:var(--glow); color:var(--on-glow); }
+.fab.main::before { opacity:.6; }
+
+/* ---------- reader ---------- */
+.screen.reader { max-width:var(--reader-max); }
+.r-eyebrow { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); margin-top:20px; display:flex; flex-wrap:wrap; gap:0 6px; }
+.r-eyebrow span + span::before { content:'·'; margin-right:6px; }
+.r-title { font-size:var(--fs-large-title); font-weight:700; line-height:1.18; margin-top:6px; word-break:break-word; }
+.r-desc { font-size:var(--fs-sub); color:var(--ink-2); margin-top:8px; line-height:1.5; }
+.r-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+.r-tags .chip { cursor:default; }
+.r-body { margin-top:28px; }
+.r-grid { display:block; }
+.toc-side { display:none; }
+@media (min-width:1180px) {
+  .screen.reader { max-width:calc(var(--reader-max) + 280px); }
+  .r-grid { display:grid; grid-template-columns:minmax(0, var(--reader-max)) 250px; gap:30px; }
+  .toc-side { display:block; position:sticky; top:20px; align-self:start; max-height:calc(100vh - 40px); overflow-y:auto; scrollbar-width:none; }
+  .toc-btn { display:none !important; }
+}
+.md-panel { border-radius:var(--r-hero); padding:22px 20px 6px; overflow:hidden; }
+.md-panel + .md-panel { margin-top:var(--gap-panel); }
+.r-state { border-radius:var(--r-hero); padding:22px 20px; font-size:var(--fs-sub); color:var(--ink-2); line-height:1.5; }
+.r-state .btn-glass { margin-top:16px; }
+.loading { display:flex; gap:6px; padding:6px 0; }
+.loading i { width:7px; height:7px; border-radius:50%; background:var(--ink-3); animation:blink 1s infinite ease-in-out; }
+.loading i:nth-child(2) { animation-delay:.15s; } .loading i:nth-child(3) { animation-delay:.3s; }
+@keyframes blink { 0%, 100% { opacity:.3; } 50% { opacity:1; } }
+.sign { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:26px 18px 0; font-size:var(--fs-small); color:var(--ink-2); }
+.sign b { font-size:17px; font-weight:600; color:var(--ink); }
+.sign b em { font-style:normal; color:var(--tint); }
+.dock { position:fixed; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 28px); z-index:40; display:none; justify-content:center; padding:0 var(--m-hero); pointer-events:none; }
+body.reading .dock { display:flex; }
+.dock .btn-primary { max-width:calc(var(--reader-max) - 2 * var(--m-hero)); pointer-events:auto; }
 
 /* markdown */
-.md { max-width:740px; font-size:16px; line-height:1.78; color:#2E2226; word-wrap:break-word; }
-.md > *:first-child { margin-top:0 !important; }
-.md h1, .md h2, .md h3, .md h4 { font-family:var(--display); color:var(--ink); letter-spacing:-0.02em; line-height:1.25; scroll-margin-top:84px; }
-.md h1 { font-size:32px; margin:48px 0 18px; }
-.md h2 { font-size:25px; margin:52px 0 16px; padding-top:28px; border-top:1px solid var(--line); }
-.md hr + h2, .md > h2:first-child { border-top:none; padding-top:0; margin-top:0; }
-.md h3 { font-size:19px; margin:36px 0 12px; }
-.md h4 { font-size:16px; margin:28px 0 10px; }
-.md p, .md ul, .md ol, .md blockquote, .md pre, .md table, .md details { margin:0 0 18px; }
-.md ul, .md ol { padding-left:1.4em; }
-.md li { margin:5px 0; }
-.md li::marker { color:var(--pink-d); }
-.md a { color:var(--pink-d); text-decoration:underline; text-decoration-color:var(--pink-l); text-underline-offset:3px; text-decoration-thickness:2px; }
-.md a:hover { text-decoration-color:var(--pink-d); }
-.md strong { color:var(--ink); font-weight:600; }
-.md code { font-family:var(--mono); font-size:0.86em; background:var(--fill); padding:2px 6px; border-radius:6px; }
-.md pre { background:#23171B; color:#F3E6E9; border-radius:12px; padding:18px 20px; overflow-x:auto; font-size:13.5px; line-height:1.65; }
-.md pre code { background:none; padding:0; font-size:inherit; color:inherit; }
-.md blockquote { border-left:3px solid var(--pink); background:#F6EDEC; padding:12px 18px; border-radius:0 10px 10px 0; color:var(--ink-2); }
+.md { font-size:var(--fs-body); line-height:1.68; color:var(--ink); word-wrap:break-word; }
+.md h2 { font-size:var(--fs-statement); font-weight:600; line-height:1.3; margin:0 0 14px; scroll-margin-top:24px; }
+.md h1 { font-size:22px; font-weight:700; line-height:1.3; margin:0 0 14px; scroll-margin-top:24px; }
+.md h3 { font-size:var(--fs-body); font-weight:600; margin:24px 0 8px; scroll-margin-top:24px; }
+.md h4 { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); margin:20px 0 6px; }
+.md > :first-child { margin-top:0; }
+.md p, .md ul, .md ol, .md pre, .md table, .md blockquote, .md details, .md img { margin-bottom:16px; }
+.md ul, .md ol { padding-left:1.3em; }
+.md li { margin:4px 0; }
+.md li::marker { color:var(--ink-2); }
+.md a { color:var(--ink); text-decoration:underline; text-decoration-color:var(--ink-3); text-underline-offset:3px; text-decoration-thickness:1px; }
+.md strong { font-weight:600; }
+.md code { font-family:var(--font-code); font-size:.84em; background:var(--well); padding:1px 6px; border-radius:6px; }
+.md pre { background:var(--well); border-radius:var(--r-ribbon); padding:14px 16px; overflow-x:auto; font-size:13.5px; line-height:1.6; }
+.md pre code { background:none; padding:0; font-size:inherit; border-radius:0; }
+.md blockquote { padding:1px 0 1px 14px; border-left:3px solid var(--ink-3); color:var(--ink-2); }
 .md blockquote > :last-child { margin-bottom:0; }
-.md img { max-width:100%; height:auto; border-radius:10px; }
-.md hr { border:none; border-top:1px solid var(--line); margin:36px 0; }
-.md table { display:block; overflow-x:auto; border-collapse:collapse; font-size:14px; max-width:100%; }
-.md th, .md td { border:1px solid var(--line); padding:8px 12px; text-align:left; }
-.md th { background:var(--fill); font-weight:600; }
-.md details { background:var(--fill); border-radius:10px; padding:10px 16px; }
-.md summary { cursor:pointer; font-weight:600; }
-.md kbd { font-family:var(--mono); font-size:.8em; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:#fff; }
-.md input[type=checkbox] { accent-color:var(--ink); margin-right:6px; }
+.md img { max-width:100%; height:auto; border-radius:var(--r-ribbon); }
+.md hr { border:none; height:1px; background:var(--hairline); margin:22px 0; }
+.md table { display:block; overflow-x:auto; border-collapse:collapse; font-size:var(--fs-sub); max-width:100%; }
+.md th { font-size:var(--fs-small); font-weight:600; color:var(--ink-2); text-align:left; padding:8px 14px 8px 0; border-bottom:1px solid var(--hairline); white-space:nowrap; }
+.md td { padding:9px 14px 9px 0; border-bottom:1px solid var(--hairline); vertical-align:top; font-variant-numeric:tabular-nums; }
+.md tr:last-child td { border-bottom:none; }
+.md input[type=checkbox] { accent-color:var(--tint); margin-right:6px; }
+.md details summary { cursor:pointer; font-weight:600; }
+.md kbd { font-family:var(--font-code); font-size:.8em; background:var(--well); border-radius:6px; padding:1px 5px; }
+.pdf-page { position:relative; border-radius:var(--r-tile); overflow:hidden; background:#fff; box-shadow:var(--shadow-panel); }
+.pdf-page + .pdf-page { margin-top:var(--gap-panel); }
+.pdf-page canvas { display:block; width:100%; height:auto; }
+.pdf-page::after { content:attr(data-n); position:absolute; right:14px; bottom:10px; font-size:var(--fs-caption); color:#B4B4B9; font-variant-numeric:tabular-nums; }
 
-@media (max-width:980px) { .grid { grid-template-columns:repeat(2,1fr); } .r-body { grid-template-columns:1fr; } .toc { display:none; } }
-@media (max-width:640px) {
-  .wrap { padding:0 16px; }
-  .hero { padding:56px 0 48px; }
-  .hero p { font-size:15px; }
-  .grid { grid-template-columns:1fr; gap:26px; }
-  .filters { flex-wrap:wrap; }
-  .pills { order:2; flex-basis:100%; }
-  .tools { width:100%; }
-  .search { flex:1; }
-  .search input, .search input:focus { width:100%; }
-  .nav .gh { display:none; }
-  .two { grid-template-columns:1fr; }
+/* ---------- buttons ---------- */
+.btn-primary { width:100%; height:var(--primary-h); border-radius:var(--r-full); background:var(--glow); color:var(--on-glow); font-size:var(--fs-body); font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), var(--shadow-panel); }
+.btn-glass { height:var(--primary-h); border-radius:var(--r-full); padding:0 22px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:var(--fs-body); color:var(--ink); }
+.btn-text { height:var(--circle); font-size:var(--fs-body); color:var(--ink); display:flex; align-items:center; justify-content:center; gap:6px; width:100%; }
+.btn-text.danger { color:var(--error); }
+.btn-sm { height:var(--chip-h); padding:0 12px; border-radius:var(--r-full); background:var(--well); font-size:var(--fs-small); font-weight:600; color:var(--ink); display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex-shrink:0; }
+button:disabled { opacity:.45; pointer-events:none; }
+
+/* ---------- sheet ---------- */
+.scrim { position:fixed; inset:0; z-index:100; background:var(--scrim); opacity:0; transition:opacity var(--dur-sheet); }
+.scrim.show { opacity:1; }
+.sheet { position:fixed; z-index:101; left:0; right:0; bottom:0; margin:0 auto; max-width:600px; max-height:92vh; overflow-y:auto; overscroll-behavior:contain;
+  border-radius:var(--r-hero) var(--r-hero) 0 0; background:var(--sheet); backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px);
+  padding:8px var(--m-list) calc(env(safe-area-inset-bottom) + 22px); transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease); }
+.sheet.show { transform:none; }
+@media (min-width:700px) {
+  .sheet { top:50%; bottom:auto; left:50%; right:auto; width:560px; max-height:86vh; border-radius:var(--r-hero); padding-bottom:22px; transform:translate(-50%, -46%); opacity:0; transition:transform var(--dur-sheet) var(--ease), opacity var(--dur-sheet); }
+  .sheet.show { transform:translate(-50%, -50%); opacity:1; }
+  .grab { visibility:hidden; }
 }
+.grab { width:36px; height:5px; border-radius:3px; background:var(--ink-3); margin:0 auto 8px; cursor:grab; touch-action:none; }
+.sheet-head { display:flex; align-items:flex-start; gap:12px; padding:4px 2px 0 2px; }
+.sheet-head .tt { flex:1; min-width:0; }
+.sheet-head h3 { font-size:var(--fs-statement); font-weight:600; line-height:1.3; }
+.sheet-head p { font-size:var(--fs-sub); color:var(--ink-2); margin-top:4px; line-height:1.45; }
+.xbtn { width:30px; height:30px; border-radius:var(--r-full); background:var(--well); display:grid; place-items:center; color:var(--ink-2); flex-shrink:0; }
+.sheet-body { margin-top:18px; }
+.glabel { font-size:var(--fs-label); font-weight:600; color:var(--ink-2); margin:20px 0 8px 18px; }
+.glabel:first-child { margin-top:0; }
+.group { border-radius:var(--r-panel); padding:4px 0; }
+.group > * { position:relative; }
+.group > * + *::before { left:18px; }
+.group > .row + .row::before { left:60px; }
+.frow { display:flex; align-items:center; gap:12px; min-height:var(--row); padding:0 var(--pad-panel); }
+.frow > label { font-size:var(--fs-body); flex-shrink:0; }
+.fi { flex:1; min-width:0; border:none; outline:none; background:transparent; font-size:var(--fs-body); color:var(--ink); text-align:right; caret-color:var(--tint); padding:14px 0; }
+.fi::placeholder { color:var(--ink-3); }
+select.fi { appearance:none; -webkit-appearance:none; cursor:pointer; color:var(--ink-2); text-align:right; text-align-last:right; padding-right:2px; }
+.frow .chev { color:var(--ink-3); flex-shrink:0; margin-left:-6px; }
+.fstack { padding:12px var(--pad-panel); }
+.fstack > label { display:block; font-size:var(--fs-label); font-weight:600; color:var(--ink-2); }
+.fstack .fi { text-align:left; padding:6px 0 2px; display:block; width:100%; }
+.fstack textarea.fi { resize:vertical; min-height:72px; line-height:1.5; }
+.fstack .inline { display:flex; align-items:center; gap:10px; margin-top:4px; }
+.fstack .inline .fi { padding:6px 0; }
+.hint { font-size:var(--fs-small); color:var(--ink-2); margin:8px 18px 0; line-height:1.45; }
+.err { font-size:var(--fs-sub); color:var(--error); margin:10px 18px 0; line-height:1.45; min-height:0; }
+.err:empty { display:none; }
+.sheet-actions { margin-top:22px; display:flex; flex-direction:column; gap:4px; }
+.switch { appearance:none; -webkit-appearance:none; width:51px; height:31px; border-radius:var(--r-full); background:var(--well); position:relative; cursor:pointer; flex-shrink:0; transition:background .2s; }
+.switch::after { content:''; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.15); transition:transform .25s var(--ease); }
+.switch:checked { background:var(--glow); }
+.switch:checked::after { transform:translateX(20px); }
+.steps .row { align-items:flex-start; }
+.steps .row .ic { font-size:var(--fs-sub); font-weight:600; color:var(--ink-2); font-variant-numeric:tabular-nums; padding-top:14px; height:auto; }
+.steps .row .t { white-space:normal; line-height:1.45; font-size:var(--fs-sub); padding:4px 0; }
+.steps a { text-decoration:underline; text-decoration-color:var(--ink-3); text-underline-offset:3px; }
+.steps code { font-family:var(--font-code); font-size:.86em; background:var(--well); padding:1px 5px; border-radius:6px; }
+.cat-row { display:flex; align-items:center; gap:6px; min-height:var(--row); padding:0 10px 0 var(--pad-panel); }
+.cat-row .fi { text-align:left; }
+.cat-row .cnt { font-size:var(--fs-sub); color:var(--ink-2); font-variant-numeric:tabular-nums; width:44px; text-align:right; flex-shrink:0; margin-right:4px; }
+.icb { width:34px; height:34px; border-radius:var(--r-full); display:grid; place-items:center; color:var(--ink-2); flex-shrink:0; }
+.icb:active { background:var(--press); }
+.icb.danger { color:var(--error); }
+
+/* ---------- toast ---------- */
+.toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 12px); transform:translate(-50%, -16px); z-index:200; height:var(--circle); border-radius:var(--r-full); padding:0 18px; display:flex; align-items:center; font-size:var(--fs-sub); color:var(--ink); opacity:0; pointer-events:none; transition:opacity .2s, transform .25s var(--ease); max-width:calc(100vw - 32px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.toast.show { opacity:1; transform:translate(-50%, 0); }
+.toast.bad { color:var(--error); }
 </style>
 </head>
 <body>
-<nav class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><span class="mark"><i></i><i></i><i></i><i></i></span><span id="brand"></span></a>
-    <span class="grow"></span>
-    <a class="nav-link gh" id="ghLink" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a class="btn btn-ink btn-sm" href="#list">浏览教程</a>
+<div class="atmo scenic" id="atmo" aria-hidden="true"><i></i></div>
+<main id="view"></main>
+
+<nav class="tabbar" id="tabbar" aria-label="主导航">
+  <div class="tabs glass">
+    <span class="ind" id="tabInd"></span>
+    <a class="tab on" id="tabHome" href="#/" aria-label="主页"></a>
+    <a class="tab" id="tabList" href="#/list" aria-label="全部教程"></a>
   </div>
+  <button class="fab glass press" id="fab" aria-label="搜索"></button>
 </nav>
-
-<header class="hero wrap" id="top">
-  <span class="chip" id="chip">…</span>
-  <h1 id="title"></h1>
-  <p id="subtitle"></p>
-  <div class="cta">
-    <a class="btn btn-ink" href="#list">浏览全部教程</a>
-    <a class="btn btn-fill" id="ghLink2" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
-  </div>
-</header>
-
-<main class="wrap" id="list" style="scroll-margin-top:76px">
-  <div class="filters">
-    <div class="pills" id="pills"></div>
-    <div class="tools">
-      <label class="search">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="搜索" autocomplete="off" aria-label="搜索教程">
-      </label>
-      <select class="select" id="sort" aria-label="排序">
-        <option value="default">推荐</option>
-        <option value="new">最新</option>
-        <option value="az">A–Z</option>
-      </select>
-    </div>
-  </div>
-  <div id="grid"><div class="loading">LOADING</div></div>
-</main>
-
-<section class="wrap" id="reader" aria-live="polite"></section>
-
-<footer>
-  <div class="wrap">
-    <span id="foot"></span>
-    <a href="#" class="dev" id="devLink">开发者 →</a>
-  </div>
-  <div class="wordmark" aria-hidden="true">rue<b>&amp;</b>imp</div>
-</footer>
-
-<div class="adminbar" id="adminbar">
-  <span class="who" id="who">dev</span>
-  <button class="ab add" data-act="add">＋ 添加教程</button>
-  <button class="ab" data-act="cats">分类</button>
-  <button class="ab" data-act="site">站点</button>
-  <button class="ab" data-act="logout">退出</button>
-</div>
-
-<div class="toast" id="toast"></div>
+<div class="dock" id="dock"></div>
+<div class="toast glass" id="toast" role="status"></div>
 
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
@@ -328,14 +321,15 @@ const REPO = (() => {
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}`;
 const DEMO = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).has('demo'); // local preview only
 const TOKEN_KEY = 'tut_gh_token';
-/* cover tones: [background, text] */
-const TONES = [['#F3DCE0','#3B1D25'], ['#E7AFBE','#35141E'], ['#23171B','#F5E4E8'], ['#F6EDE4','#3A2A22'], ['#CF95A6','#2A1016'], ['#8E4A5E','#FCEFF2']];
-const TONE_NAMES = ['浅粉', '玫瑰', '墨色', '奶油', '主粉', '深玫'];
+const PROFILE = `https://github.com/${REPO.owner}`;
 
 /* ---------- state ---------- */
 let data = { site:{}, categories:[], links:[] };
 let sha = null, token = null, admin = false, saving = false, lastRaw = '';
 let filter = 'all', query = '', sort = 'default';
+let view = 'home';                  // home | list | reader
+const scrollMemo = { home:0, list:0 };
+let fromView = null, readSeq = 0, tocObs = null;
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -349,31 +343,52 @@ function h(tag, attrs, ...kids) {
     else if (k === 'html') el.innerHTML = v; // static strings only
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
   return el;
 }
-const ICONS = {
-  up:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
-  down:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
-  edit:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-  del:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
-  star:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.6 6.3 6.9.5-5.3 4.4 1.7 6.7L12 16.8l-5.9 3.6 1.7-6.7L2.5 9.3l6.9-.5z"/></svg>',
-  up2:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>',
-  down2:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+/* line icons, 2px stroke, currentColor */
+const P = {
+  home:'<path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5V15h-5v5.5H5A1.5 1.5 0 0 1 3.5 19z"/>',
+  books:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  out:'<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+  share:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M6 11H5v9.5h14V11h-1"/>',
+  toc:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/>',
+  repo:'<path d="M2.5 5A1.5 1.5 0 0 1 4 3.5h5A3 3 0 0 1 12 6.5v14a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 5A1.5 1.5 0 0 0 20 3.5h-5A3 3 0 0 0 12 6.5v14a2.5 2.5 0 0 1 2.5-2.5h7z"/>',
+  doc:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>',
+  pdf:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 17v-4.5h1.3a1.4 1.4 0 0 1 0 2.8H8.5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+  star:'<path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z" fill="currentColor" stroke-linejoin="round"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  more:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',
+  edit:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+  trash:'<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down:'<path d="M12 5v14M18 13l-6 6-6-6"/>',
+  folder:'<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>',
+  sliders:'<path d="M5 20v-6M5 10V4M12 20v-8M12 8V4M19 20v-4M19 12V4M2.5 14h5M9.5 8h5M16.5 16h5"/>',
+  logout:'<path d="M9.5 20.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5h4.5M16 16.5 20.5 12 16 7.5M20.5 12H9"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  upload:'<path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/>',
+  download:'<path d="M12 4v11.5M7.5 11 12 15.5 16.5 11M5 20h14"/>',
+  x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  github:'<path fill="currentColor" stroke="none" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-1.9 1-2.6-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.5 1 2.6 0 3.8-2.3 4.6-4.5 4.8.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/>',
 };
-const ib = (name, title, on, cls='') => h('button', { class:'ib ' + cls, title, 'aria-label':title, html:ICONS[name], onclick:e => { e.preventDefault(); e.stopPropagation(); on(); } });
+const icon = (name, size = 18) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'i'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = P[name]; return s; };
 const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch { return ''; } };
 const uid = p => p + '-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 const today = () => new Date().toISOString().slice(0, 10);
 const clean = (s, n) => String(s || '').trim().slice(0, n);
-const hash = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
-const toneOf = l => (Number.isInteger(l.tone) && TONES[l.tone]) ? TONES[l.tone] : TONES[hash(l.id) % TONES.length];
+const mmdd = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(5, 10) : '';
 
 let toastTimer;
 function toast(msg, bad) {
-  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast' + (bad ? ' bad' : ''), bad ? 4200 : 2600);
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast glass show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast glass' + (bad ? ' bad' : ''), bad ? 4200 : 2600);
 }
 const b64decode = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 const bytesToB64 = b => { let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
@@ -429,75 +444,7 @@ async function commit(mutator, message) {
   } finally { saving = false; document.body.style.cursor = ''; }
 }
 
-/* ---------- render ---------- */
-const catName = id => (data.categories.find(c => c.id === id) || {}).name || '未分类';
-function matches(l) {
-  if (!query) return true;
-  const hay = [l.title, l.desc, l.url, (l.tags || []).join(' '), catName(l.category)].join(' ').toLowerCase();
-  return query.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
-}
-function render() {
-  const s = data.site;
-  $('#brand').textContent = s.brand || '开源教程';
-  $('#title').textContent = s.title || '';
-  $('#subtitle').textContent = s.subtitle || '';
-  $('#chip').textContent = `${data.links.length} 篇教程` + (s.note ? ` · ${s.note}` : '');
-  if (!document.body.classList.contains('reading')) document.title = (s.brand || '开源教程');
-  const gh = `https://github.com/${REPO.owner}`;
-  $('#ghLink').href = gh; $('#ghLink2').href = gh;
-  $('#foot').textContent = `© ${new Date().getFullYear()} rue&imp · ${s.brand || ''}`;
-
-  const known = new Set(data.categories.map(c => c.id));
-  const counts = {}; let orphan = 0;
-  for (const l of data.links) known.has(l.category) ? counts[l.category] = (counts[l.category] || 0) + 1 : orphan++;
-  if (filter !== 'all' && filter !== '' && !known.has(filter)) filter = 'all';
-  if (filter === '' && !orphan) filter = 'all';
-
-  const pills = $('#pills'); pills.replaceChildren();
-  const pill = (id, label, n) => h('button', { class:'pill' + (filter === id ? ' on' : ''), onclick:() => { filter = id; render(); } }, label, h('span', { class:'n' }, n));
-  pills.append(pill('all', '全部', data.links.length));
-  for (const c of data.categories) pills.append(pill(c.id, c.name, counts[c.id] || 0));
-  if (orphan) pills.append(pill('', '未分类', orphan));
-
-  let ls = data.links.map((l, i) => Object.assign({ _n:i + 1 }, l))
-    .filter(l => filter === 'all' || (filter === '' ? !known.has(l.category) : l.category === filter))
-    .filter(matches);
-  if (sort === 'new') ls.sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
-  else if (sort === 'az') ls.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
-  else ls.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
-  const grid = $('#grid');
-  grid.replaceChildren(ls.length
-    ? h('div', { class:'grid' }, ls.map(card))
-    : h('div', { class:'empty' }, query ? `没有找到「${query}」` : (admin ? '这里还是空的，点下面的「＋ 添加教程」' : '还没有教程')));
-}
-function card(l) {
-  const url = safeUrl(l.url), img = safeUrl(l.cover || '');
-  const [bg, fg] = toneOf(l);
-  const tags = (l.tags || []).map(t => '#' + t).join('  ');
-  const src = resolveSource(l.url);
-  const isFile = src && (src.path || src.raw);
-  return h('article', { class:'item' },
-    src ? h('a', { class:'stretch', href:'#/t/' + encodeURIComponent(l.id), 'aria-label':l.title, onclick:() => { homeScroll = scrollY; fromHome = true; } })
-        : url && h('a', { class:'stretch', href:url, target:'_blank', rel:'noopener noreferrer', 'aria-label':l.title }),
-    h('div', { class:'cover', style:{ '--c-bg':bg, '--c-fg':fg } },
-      img ? h('img', { src:img, alt:'', loading:'lazy', referrerpolicy:'no-referrer' })
-          : h('div', { class:'cover-in' },
-              h('div', { class:'c-top' }, h('span', {}, '№ ' + String(l._n).padStart(2, '0')), h('span', {}, isFile ? fileName(src) : src ? hostOf(l.url) : hostOf(l.url) + ' ↗')),
-              h('div', { class:'c-rule' }),
-              h('div', { class:'c-title' }, l.title),
-              tags && h('div', { class:'c-tags' }, tags)),
-      l.pinned && h('span', { class:'star', title:'精选', html:ICONS.star })),
-    h('div', { class:'cap' }, h('h3', {}, l.title), h('span', { class:'cat' }, catName(l.category))),
-    l.desc && h('p', { class:'desc' }, l.desc),
-    h('div', { class:'edit-row' },
-      ib('up', '往前移', () => moveLink(l.id, -1)),
-      ib('down', '往后移', () => moveLink(l.id, 1)),
-      ib('edit', '编辑', () => editLink(data.links.find(x => x.id === l.id))),
-      ib('del', '删除', () => deleteLink(l), 'danger')));
-}
-
-/* ---------- markdown sources ---------- */
+/* ---------- sources: README / markdown / pdf ---------- */
 const DOC_RE = /\.(md|markdown|mdx|pdf)$/i;
 const kindOf = name => /\.pdf$/i.test(name) ? 'pdf' : 'md';
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
@@ -524,8 +471,6 @@ function joinPath(dir, rel) {
   try { return decodeURIComponent(new URL(rel, 'https://x/' + (dir ? encPath(dir) + '/' : '')).pathname).slice(1); } catch { return null; }
 }
 const httpErr = status => Object.assign(new Error('HTTP ' + status), { status });
-
-/* Returns { text, path } for GitHub sources, { text } for plain URLs. */
 async function fetchMarkdown(s) {
   if (s.raw) { const r = await fetch(s.raw); if (!r.ok) throw httpErr(r.status); return { text:await r.text() }; }
   if (s.path && token && isOwnRepo(s)) { // developer: read the fresh copy, raw CDN lags a few minutes
@@ -555,62 +500,272 @@ function slugger() {
   };
 }
 
-/* ---------- reader ---------- */
-let homeScroll = 0, fromHome = false, readSeq = 0, tocObs = null;
-function goHome() {
-  if (fromHome) { fromHome = false; history.back(); }
-  else location.hash = '';
+/* ---------- shared pieces ---------- */
+const catName = id => (data.categories.find(c => c.id === id) || {}).name || '未分类';
+const knownCats = () => new Set(data.categories.map(c => c.id));
+function matches(l) {
+  if (!query) return true;
+  const hay = [l.title, l.desc, l.url, (l.tags || []).join(' '), catName(l.category)].join(' ').toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
+const glyphFor = l => { const s = resolveSource(l.url); return !s ? 'globe' : s.kind === 'pdf' ? 'pdf' : (s.path || s.raw) ? 'doc' : 'repo'; };
+const opensInside = l => !!resolveSource(l.url);
+function setAtmo(kind) { $('#atmo').className = 'atmo ' + kind; }
+function figure(parts, cls = 'figure') {   // parts: [[digits, unit], ...]
+  return h('div', { class:cls }, parts.map(([d, u]) => [h('span', { class:'d' }, d), u && h('span', { class:'u' }, u)]));
+}
+function countUp(el, to) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || to < 2) { el.textContent = to; return; }
+  const t0 = performance.now(), dur = 400;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function linkRow(l, { trailing } = {}) {
+  const inside = opensInside(l), url = safeUrl(l.url), img = safeUrl(l.cover || '');
+  const attrs = inside
+    ? { href:'#/t/' + encodeURIComponent(l.id), onclick:() => { fromView = view; } }
+    : { href:url || '#', target:'_blank', rel:'noopener noreferrer' };
+  const row = h('a', Object.assign({ class:'row two' + (l.pinned ? ' pinned' : '') }, attrs),
+    h('span', { class:'ic' }, img ? h('img', { src:img, alt:'', loading:'lazy', referrerpolicy:'no-referrer' }) : icon(l.pinned ? 'star' : glyphFor(l))),
+    h('span', { class:'tx' }, h('div', { class:'t' }, l.title), l.desc && h('div', { class:'s' }, l.desc)),
+    trailing && h('span', { class:'v' }, trailing),
+    admin ? h('button', { class:'more', 'aria-label':'更多操作', onclick:e => { e.preventDefault(); e.stopPropagation(); linkActions(l); } }, icon('more', 20))
+          : h('span', { class:'chev' }, icon(inside ? 'chev' : 'out', 16)));
+  return row;
+}
+function listPanels(links, label, opts) {
+  const out = [];
+  for (let i = 0; i < links.length; i += 7) {   // 5–7 rows per panel
+    if (i === 0 && label) out.push(h('div', { class:'label' }, label));
+    out.push(h('div', { class:'lpanel glass rise' }, links.slice(i, i + 7).map(l => linkRow(l, opts && opts.date ? { trailing:mmdd(l.added) } : opts))));
+  }
+  return out;
+}
+function toolbarCircle(name, label, onclick, href) {
+  return href ? h('a', { class:'circle glass press', href, target:'_blank', rel:'noopener noreferrer', 'aria-label':label, title:label }, icon(name, 20))
+              : h('button', { class:'circle glass press', 'aria-label':label, title:label, onclick }, icon(name, 20));
+}
+const wordmark = () => h('div', { class:'wordmark', 'aria-hidden':'true', html:'rue<b>&amp;</b>imp' });
+
+/* ---------- home ---------- */
+function renderHome() {
+  setAtmo('scenic');
+  const s = data.site, links = data.links;
+  const latest = links.filter(l => l.added).sort((a, b) => String(b.added).localeCompare(String(a.added)));
+  const top = latest[0];
+  const counts = {}; for (const l of links) counts[l.category] = (counts[l.category] || 0) + 1;
+  const biggest = data.categories.slice().sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0))[0];
+  const digits = h('span', { class:'d tnum' }, '0');
+  const pinned = links.filter(l => l.pinned).slice(0, 2);
+  const recent = latest.slice(0, 4);
+
+  const screen = h('div', { class:'screen' },
+    h('div', { class:'bar' },
+      h('button', { class:'pillbtn glass press', onclick:() => scrollTo({ top:0, behavior:'smooth' }) }, icon('books', 13), h('span', {}, s.brand || '开源教程')),
+      h('span', { class:'grow' }),
+      toolbarCircle('github', 'GitHub 主页', null, PROFILE)),
+    h('section', { class:'hero' },
+      h('div', { class:'eyebrow editable', onclick:onHeroEdit }, s.note || '教程'),
+      h('div', { class:'figure editable', onclick:onHeroEdit }, digits, h('span', { class:'u' }, '篇')),
+      s.title && h('div', { class:'statement editable', onclick:onHeroEdit }, s.title),
+      s.subtitle && h('div', { class:'note editable', onclick:onHeroEdit }, s.subtitle)),
+    h('div', { class:'tiles' },
+      h('a', { class:'tile glass-clear rise press', href:'#/list' },
+        h('div', { class:'lab' }, '分类'),
+        figure([[String(data.categories.length), '个']], 'fig'),
+        h('div', { class:'nt' }, biggest ? '最多：' + biggest.name : '还没有分类')),
+      h('a', Object.assign({ class:'tile glass-clear rise press' }, top && opensInside(top) ? { href:'#/t/' + encodeURIComponent(top.id), onclick:() => { fromView = 'home'; } } : top ? { href:safeUrl(top.url) || '#', target:'_blank', rel:'noopener noreferrer' } : {}),
+        h('div', { class:'lab' }, '最近更新'),
+        top ? figure([[String(+top.added.slice(5, 7)), '月'], [String(+top.added.slice(8, 10)), '日']], 'fig') : figure([['—', '']], 'fig'),
+        h('div', { class:'nt' }, top ? top.title : '还没有教程'))),
+    pinned.length > 0 && h('div', { class:'stack', style:{ marginTop:'var(--gap-panel)' } }, pinned.map(l => {
+      const inside = opensInside(l);
+      return h('a', Object.assign({ class:'srow glass rise press' }, inside ? { href:'#/t/' + encodeURIComponent(l.id), onclick:() => { fromView = 'home'; } } : { href:safeUrl(l.url) || '#', target:'_blank', rel:'noopener noreferrer' }),
+        h('span', { class:'ic' }, icon('star', 22)),
+        h('span', { class:'tx' }, h('div', { class:'t' }, l.title), h('div', { class:'s' }, '精选 · ' + catName(l.category))),
+        h('span', { class:'chev' }, icon(inside ? 'chev' : 'out', 16)));
+    })),
+    recent.length > 0 && h('div', { class:'label' }, '最近更新'),
+    recent.length > 0 && h('div', { class:'lpanel glass rise' },
+      recent.map(l => linkRow(l, { trailing:mmdd(l.added) })),
+      h('a', { class:'row', href:'#/list' }, h('span', { class:'ic' }, icon('books')), h('span', { class:'tx' }, h('div', { class:'t' }, `查看全部 ${links.length} 篇`)), h('span', { class:'chev' }, icon('chev', 16)))),
+    !links.length && h('div', { class:'empty' }, admin ? '还没有教程，点右下角的 ＋ 添加第一篇。' : '还没有教程。'),
+    h('div', { class:'label' }, admin ? '开发者' : '关于'),
+    h('div', { class:'lpanel glass rise' }, admin ? [
+      h('button', { class:'row', onclick:() => editLink(null) }, h('span', { class:'ic' }, icon('plus')), h('span', { class:'tx' }, h('div', { class:'t' }, '添加教程')), h('span', { class:'chev' }, icon('chev', 16))),
+      h('button', { class:'row', onclick:openCats }, h('span', { class:'ic' }, icon('folder')), h('span', { class:'tx' }, h('div', { class:'t' }, '分类管理')), h('span', { class:'v' }, data.categories.length), h('span', { class:'chev' }, icon('chev', 16))),
+      h('button', { class:'row', onclick:openSite }, h('span', { class:'ic' }, icon('sliders')), h('span', { class:'tx' }, h('div', { class:'t' }, '站点信息')), h('span', { class:'chev' }, icon('chev', 16))),
+      h('button', { class:'row', onclick:() => logout(false) }, h('span', { class:'ic' }, icon('logout')), h('span', { class:'tx' }, h('div', { class:'t' }, DEMO ? '退出演示模式' : '退出开发者模式'))),
+    ] : [
+      h('a', { class:'row two', href:PROFILE, target:'_blank', rel:'noopener noreferrer' }, h('span', { class:'ic' }, icon('github')), h('span', { class:'tx' }, h('div', { class:'t' }, 'GitHub 主页'), h('div', { class:'s' }, '@' + REPO.owner)), h('span', { class:'chev' }, icon('out', 16))),
+      h('button', { class:'row', onclick:() => DEMO ? enterAdmin() : openLogin() }, h('span', { class:'ic' }, icon('lock')), h('span', { class:'tx' }, h('div', { class:'t' }, '开发者')), h('span', { class:'chev' }, icon('chev', 16))),
+    ]),
+    h('div', { class:'foot' }, `© ${new Date().getFullYear()} rue&imp · ${s.brand || ''}`),
+    wordmark());
+  $('#view').replaceChildren(screen);
+  countUp(digits, links.length);
+}
+function onHeroEdit() { if (admin) openSite(); }
+
+/* ---------- list ---------- */
+let listUI = null;
+function renderList() {
+  setAtmo('quiet');
+  const sorts = [['default', '推荐'], ['new', '最新'], ['az', 'A–Z']];
+  const seg = h('div', { class:'seg', role:'tablist' }, h('span', { class:'ind' }),
+    sorts.map(([k, t]) => h('button', { class:sort === k ? 'on' : '', role:'tab', 'aria-selected':String(sort === k), onclick:() => { sort = k; updateList(); } }, t)));
+  const input = h('input', { type:'search', placeholder:'搜索标题、简介、标签', autocomplete:'off', enterkeyhint:'search', value:query, 'aria-label':'搜索教程' });
+  const search = h('label', { class:'search glass' + (query ? ' has' : '') }, icon('search', 16), input,
+    h('button', { class:'clear', type:'button', 'aria-label':'清除', onclick:() => { input.value = ''; query = ''; search.classList.remove('has'); updateList(); input.focus(); } }, icon('x', 16)));
+  let qt; input.addEventListener('input', () => { search.classList.toggle('has', !!input.value); clearTimeout(qt); qt = setTimeout(() => { query = input.value.trim(); updateList(); }, 120); });
+  const chips = h('div', { class:'chips', role:'tablist' });
+  const results = h('div', {});
+  const screen = h('div', { class:'screen list' },
+    h('div', { class:'bar' }, h('span', { class:'grow' }), admin ? toolbarCircle('plus', '添加教程', () => editLink(null)) : toolbarCircle('github', 'GitHub 主页', null, PROFILE)),
+    h('h1', { class:'ltitle' }, '教程'),
+    seg, search, chips, results);
+  $('#view').replaceChildren(screen);
+  listUI = { seg, chips, results, input };
+  updateList();
+}
+function updateList() {
+  if (!listUI) return;
+  const { seg, chips, results } = listUI;
+  // segmented control
+  const btns = [...seg.querySelectorAll('button')], idx = ['default', 'new', 'az'].indexOf(sort);
+  btns.forEach((b, i) => { b.classList.toggle('on', i === idx); b.setAttribute('aria-selected', String(i === idx)); });
+  const ind = seg.querySelector('.ind'); ind.style.width = `calc((100% - 4px) / 3)`; ind.style.transform = `translateX(${idx * 100}%)`;
+  // chips
+  const known = knownCats(); const counts = {}; let orphan = 0;
+  for (const l of data.links) known.has(l.category) ? counts[l.category] = (counts[l.category] || 0) + 1 : orphan++;
+  if (filter !== 'all' && filter !== '' && !known.has(filter)) filter = 'all';
+  if (filter === '' && !orphan) filter = 'all';
+  const chip = (id, label, n) => h('button', { class:'chip press' + (filter === id ? ' on' : ''), role:'tab', 'aria-selected':String(filter === id), onclick:() => { filter = id; updateList(); } }, label, h('span', { class:'n' }, n));
+  chips.replaceChildren(chip('all', '全部', data.links.length), ...data.categories.map(c => chip(c.id, c.name, counts[c.id] || 0)), orphan ? chip('', '未分类', orphan) : null);
+  const onChip = chips.querySelector('.chip.on'); if (onChip) requestAnimationFrame(() => { const r = onChip.offsetLeft - chips.clientWidth / 2 + onChip.offsetWidth / 2; chips.scrollTo({ left:Math.max(0, r), behavior:'smooth' }); });
+  // results
+  let ls = data.links.filter(l => filter === 'all' || (filter === '' ? !known.has(l.category) : l.category === filter)).filter(matches);
+  const out = [];
+  if (!ls.length) out.push(h('div', { class:'empty' }, query ? `没有找到和「${query}」有关的教程。` : admin ? '这里还是空的，点右上角的 ＋ 添加。' : '这里还没有教程。'));
+  else if (sort === 'default' && !query && filter === 'all') {
+    // grouped by category, pinned first inside each group
+    const groups = data.categories.map(c => [c.name, ls.filter(l => l.category === c.id)]);
+    groups.push(['未分类', ls.filter(l => !known.has(l.category))]);
+    for (const [name, g] of groups) if (g.length) out.push(...listPanels(g.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)), name));
+  } else {
+    if (sort === 'new') ls = ls.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
+    else if (sort === 'az') ls = ls.slice().sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+    else ls = ls.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    const label = query ? `找到 ${ls.length} 篇` : filter !== 'all' ? (filter === '' ? '未分类' : catName(filter)) : sort === 'new' ? '按时间' : '按标题';
+    out.push(...listPanels(ls, label, { date:sort === 'new' }));
+  }
+  results.replaceChildren(...out);
+}
+
+/* ---------- tab bar ---------- */
+function syncTabbar() {
+  const home = view === 'home';
+  $('#tabHome').classList.toggle('on', home); $('#tabList').classList.toggle('on', view === 'list');
+  $('#tabHome').setAttribute('aria-current', home ? 'page' : 'false'); $('#tabList').setAttribute('aria-current', view === 'list' ? 'page' : 'false');
+  $('#tabInd').style.transform = `translateX(${home ? 0 : 86}px)`;
+  const fab = $('#fab');
+  fab.classList.toggle('main', admin);
+  fab.setAttribute('aria-label', admin ? '添加教程' : '搜索');
+  fab.replaceChildren(icon(admin ? 'plus' : 'search', 24));
+}
+$('#tabHome').append(icon('home', 24), h('span', {}, '主页'));
+$('#tabList').append(icon('books', 24), h('span', {}, '教程'));
+$('#fab').addEventListener('click', () => {
+  if (admin) return editLink(null);
+  if (view !== 'list') location.hash = '#/list';
+  setTimeout(() => listUI && listUI.input.focus(), 60);
+});
+
+function render() {
+  if (view === 'reader') return;            // the reader keeps its own content; home/list re-render on return
+  if (view === 'list') renderList(); else renderHome();
+  syncTabbar();
+  document.title = data.site.brand || '开源教程';
+}
+
+/* ---------- reader ---------- */
 function readerNotFound() {
-  document.body.classList.add('reading');
-  $('#reader').replaceChildren(h('div', { class:'r-state' }, '找不到这篇教程。', h('div', { style:{ marginTop:'18px' } }, h('button', { class:'btn btn-fill', onclick:() => location.hash = '' }, '← 回到全部教程'))));
+  enterReaderChrome();
+  $('#view').replaceChildren(h('div', { class:'screen reader' },
+    h('div', { class:'bar' }, toolbarCircle('back', '返回', goBack)),
+    h('div', { class:'r-state glass', style:{ marginTop:'28px' } }, '找不到这篇教程，可能已经被移走了。',
+      h('div', {}, h('a', { class:'btn-glass glass press', href:'#/list' }, '看看全部教程')))));
+  $('#dock').replaceChildren();
+}
+function enterReaderChrome() {
+  view = 'reader'; document.body.classList.add('reading'); setAtmo('quiet'); listUI = null;
+  scrollTo(0, 0);
+}
+function goBack() {
+  if (fromView) { fromView = null; history.back(); }
+  else location.hash = '#/list';
+}
+function sheetTOC(items) {
+  sheet({ title:'目录', body:h('div', { class:'group glass' }, items.map(it => h('button', { class:'row' + (it.current() ? ' now' : '') + (it.depth ? ' dim' : ''), onclick:() => { closeSheet(); setTimeout(it.go, 120); } },
+    h('span', { class:'ic' }, it.current() ? icon('chev', 14) : ''), h('span', { class:'tx', style:{ paddingLeft:it.depth ? '14px' : '0' } }, h('div', { class:'t', style:{ whiteSpace:'normal' } }, it.title))))) });
 }
 async function openReader(meta, src) {
   const seq = ++readSeq;
-  document.body.classList.add('reading');
+  stopPdf(); if (tocObs) { tocObs.disconnect(); tocObs = null; }
+  enterReaderChrome();
   document.title = meta.title + ' · ' + (data.site.brand || '开源教程');
-  scrollTo(0, 0);
-  stopPdf();
-  if (tocObs) { tocObs.disconnect(); tocObs = null; }
-  const article = h('article', { class:'md' });
-  const toc = h('nav', { class:'toc', 'aria-label':'目录' });
-  const state = h('div', { class:'r-state' }, h('div', { class:'loading' }, 'LOADING'));
-  const titleEl = h('h1', {}, meta.title);
-  let metaEl, body;
-  const openLabel = /github(usercontent)?\.com$/.test(hostOf(meta.url)) ? '在 GitHub 打开 ↗' : '打开原文 ↗';
-  $('#reader').replaceChildren(
-    h('header', { class:'r-head' },
-      h('button', { class:'btn btn-fill btn-sm r-back', onclick:goHome }, '← 全部教程'),
-      metaEl = h('div', { class:'r-meta' }, meta.n && h('span', {}, '№ ' + String(meta.n).padStart(2, '0')), meta.category && h('span', {}, meta.category),
-        h('span', {}, src.raw || src.path ? fileName(src) : `${src.owner}/${src.repo}`)),
-      titleEl,
-      meta.desc && h('p', {}, meta.desc),
-      h('div', { class:'cta' }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, openLabel),
-        src.kind === 'pdf' && h('a', { class:'btn btn-fill', href:pdfUrl(src), target:'_blank', rel:'noopener noreferrer' }, '下载 PDF'))),
-    body = h('div', { class:'r-body' }, h('div', { style:{ minWidth:'0' } }, state, article), toc));
+  const onGH = /github(usercontent)?\.com$/.test(hostOf(meta.url));
+  let tocItems = [];
+  const tocBtn = h('button', { class:'circle glass press toc-btn', 'aria-label':'目录', title:'目录', style:{ display:'none' }, onclick:() => sheetTOC(tocItems) }, icon('toc', 20));
+  const shareBtn = toolbarCircle('share', '复制链接', async () => {
+    try { await navigator.clipboard.writeText(location.href); toast('链接已复制'); } catch { toast('复制失败，可以手动复制地址栏', true); }
+  });
+  const eyebrow = h('div', { class:'r-eyebrow' }, meta.category && h('span', {}, meta.category), meta.n && h('span', { class:'tnum' }, '№ ' + String(meta.n).padStart(2, '0')),
+    h('span', {}, src.raw || src.path ? fileName(src) : 'README'));
+  const titleEl = h('h1', { class:'r-title' }, meta.title);
+  const stateEl = h('div', { class:'r-state glass' }, h('div', { class:'loading', 'aria-label':'加载中' }, h('i'), h('i'), h('i')));
+  const article = h('div', { class:'r-body' }, stateEl);
+  const side = h('aside', { class:'toc-side' });
+  $('#view').replaceChildren(h('div', { class:'screen reader' },
+    h('div', { class:'bar' }, toolbarCircle('back', '返回', goBack), h('span', { class:'grow' }), tocBtn, shareBtn),
+    h('div', { class:'r-grid' },
+      h('div', { style:{ minWidth:'0' } },
+        eyebrow, titleEl,
+        meta.desc && h('p', { class:'r-desc' }, meta.desc),
+        meta.tags && meta.tags.length > 0 && h('div', { class:'r-tags' }, meta.tags.map(t => h('span', { class:'chip' }, t))),
+        article,
+        h('div', { class:'sign' }, h('b', { html:'rue<em>&amp;</em>imp' }), h('span', {}, '读完啦 · 有问题去 GitHub 提 issue'))),
+      side)));
+  const primaryHref = src.kind === 'pdf' ? pdfUrl(src) : meta.url;
+  $('#dock').replaceChildren(h('a', { class:'btn-primary press', href:primaryHref, target:'_blank', rel:'noopener noreferrer' },
+    icon(src.kind === 'pdf' ? 'download' : onGH ? 'github' : 'out', 17), src.kind === 'pdf' ? '下载 PDF' : onGH ? '在 GitHub 打开' : '打开原文'));
+  const fail = (msg) => { stateEl.replaceChildren(msg, h('div', {}, h('a', { class:'btn-glass glass press', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, icon('out', 16), onGH ? '在 GitHub 打开' : '打开原文'))); };
+  const setToc = items => {
+    tocItems = items;
+    if (items.length < 2) return;
+    tocBtn.style.display = '';
+    side.replaceChildren(h('div', { class:'label', style:{ marginTop:'4px' } }, '目录'), h('div', { class:'lpanel glass' }, items.map(it => {
+      const r = h('button', { class:'row' + (it.depth ? ' dim' : ''), onclick:it.go }, h('span', { class:'tx' }, h('div', { class:'t', style:{ whiteSpace:'normal', fontSize:'var(--fs-sub)' } }, it.title)));
+      it.sideRow = r; return r;
+    })));
+  };
+  const markCurrent = i => tocItems.forEach((it, j) => { it.isNow = j === i; it.sideRow && it.sideRow.classList.toggle('now', j === i); });
+
   if (src.kind === 'pdf') {
-    try { await renderPdf(src, { state, article, toc, body, metaEl, seq }); }
-    catch (e) {
-      if (seq !== readSeq) return;
-      state.replaceChildren(h('div', {}, 'PDF 没能在这里打开' + (e && e.status === 404 ? '（文件不存在）' : '，可能是对方网站不允许别的网页读取') + '。'),
-        h('div', { style:{ marginTop:'18px' } }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, '直接打开 PDF ↗')));
-    }
+    try { await renderPdf(src, { stateEl, article, eyebrow, seq, setToc }); }
+    catch (e) { if (seq === readSeq) fail(h('div', {}, 'PDF 没能在这里打开' + (e && e.status === 404 ? '（文件不存在）' : '，可能是对方网站不允许别的网页读取') + '。')); }
     return;
   }
   let doc;
   try { doc = await fetchMarkdown(src); }
   catch (e) {
     if (seq !== readSeq) return;
-    state.replaceChildren(h('div', {}, e.status === 404 ? '没找到这份文档，可能是仓库没有 README 或文件被移动了。' : e.status === 403 ? 'GitHub 暂时限制了访问次数，过一会儿再试。' : '文档读取失败（' + e.message + '）。'),
-      h('div', { style:{ marginTop:'18px' } }, h('a', { class:'btn btn-ink', href:meta.url, target:'_blank', rel:'noopener noreferrer' }, openLabel)));
-    return;
+    return fail(h('div', {}, e.status === 404 ? '没找到这份文档，可能是仓库没有 README 或文件被移动了。' : e.status === 403 ? 'GitHub 暂时限制了访问次数，过一会儿再试。' : '文档读取失败（' + e.message + '）。'));
   }
   if (seq !== readSeq) return;
-  state.remove();
-  article.after(h('div', { class:'sign' }, h('span', { class:'by', html:'rue<b>&amp;</b>imp' }), h('span', {}, '读完啦 · 有问题去 GitHub 提 issue')));
-  article.innerHTML = DOMPurify.sanitize(marked.parse(doc.text, { gfm:true, breaks:false }), { FORBID_TAGS:['style', 'form', 'iframe'], FORBID_ATTR:['style'] });
-
-  const first = article.firstElementChild;
+  const tmp = h('div', {});
+  tmp.innerHTML = DOMPurify.sanitize(marked.parse(doc.text, { gfm:true, breaks:false }), { FORBID_TAGS:['style', 'form', 'iframe'], FORBID_ATTR:['style'] });
+  const first = tmp.firstElementChild;
   if (first && first.tagName === 'H1') { if (meta.titleFromDoc) { titleEl.textContent = first.textContent.trim(); document.title = titleEl.textContent + ' · ' + (data.site.brand || '开源教程'); } first.remove(); }
 
   const dir = doc.path ? doc.path.split('/').slice(0, -1).join('/') : '';
@@ -624,22 +779,35 @@ async function openReader(meta, src) {
     if (DOC_RE.test(path)) return '#/doc/' + encodeURIComponent(blobUrl(src, path));
     return blobUrl(src, path) + (frag ? '#' + frag : '');
   };
-  article.querySelectorAll('img').forEach(img => {
+  tmp.querySelectorAll('img').forEach(img => {
     const v = fixUrl(img.getAttribute('src'), true); v ? img.setAttribute('src', v) : img.remove();
     img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
   });
-  article.querySelectorAll('source[srcset]').forEach(el => { const v = fixUrl(el.getAttribute('srcset').split(/\s+/)[0], true); v ? el.setAttribute('srcset', v) : el.remove(); });
-  article.querySelectorAll('a[href]').forEach(a => {
+  tmp.querySelectorAll('source[srcset]').forEach(el => { const v = fixUrl(el.getAttribute('srcset').split(/\s+/)[0], true); v ? el.setAttribute('srcset', v) : el.remove(); });
+  tmp.querySelectorAll('a[href]').forEach(a => {
     const raw = a.getAttribute('href');
     if (raw.startsWith('#')) { a.dataset.anchor = raw.slice(1); return; }
     const v = fixUrl(raw, false);
     if (!v) { a.removeAttribute('href'); return; }
     a.setAttribute('href', v);
     if (!v.startsWith('#')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    else a.addEventListener('click', () => { fromView = 'reader-doc'; });
   });
+  // One glass panel per section: a new panel starts at every h2 (and h1 inside long docs).
+  const panels = []; let cur = null;
+  for (const node of [...tmp.childNodes]) {
+    if (node.nodeType === 1 && (node.tagName === 'H2' || node.tagName === 'H1') || !cur) { cur = h('section', { class:'md-panel glass md rise' }); panels.push(cur); }
+    cur.append(node);
+  }
+  for (const p of panels) {   // separators next to panel edges are redundant
+    [...p.querySelectorAll(':scope > hr')].forEach(hr => { if (!hr.nextElementSibling || !hr.previousElementSibling) hr.remove(); });
+  }
+  const nonEmpty = panels.filter(p => p.textContent.trim() || p.querySelector('img,table,pre'));
+  article.replaceChildren(...nonEmpty);
+  if (!nonEmpty.length) article.replaceChildren(h('div', { class:'r-state glass' }, '这份文档是空的。'));
 
   const slug = slugger(); const heads = [];
-  article.querySelectorAll('h1,h2,h3,h4').forEach(hd => { hd.id = 'md-' + slug(hd.textContent); if (hd.tagName === 'H2' || hd.tagName === 'H3') heads.push(hd); });
+  article.querySelectorAll('h1,h2,h3,h4').forEach(hd => { hd.id = 'md-' + slug(hd.textContent); if (/^H[123]$/.test(hd.tagName)) heads.push(hd); });
   article.addEventListener('click', e => {
     const a = e.target.closest('a[data-anchor]'); if (!a) return;
     e.preventDefault();
@@ -647,16 +815,13 @@ async function openReader(meta, src) {
     const el = document.getElementById('md-' + id.toLowerCase()) || document.getElementById('md-' + id);
     el && el.scrollIntoView({ behavior:'smooth' });
   });
-  if (heads.length >= 2) {
-    const links = heads.map(hd => h('a', { href:'#', class:hd.tagName === 'H3' ? 'l3' : '', onclick:e => { e.preventDefault(); hd.scrollIntoView({ behavior:'smooth' }); } }, hd.textContent));
-    toc.replaceChildren(h('div', { class:'toc-label' }, 'CONTENTS'), ...links);
-    tocObs = new IntersectionObserver(entries => {
-      for (const en of entries) if (en.isIntersecting) { const i = heads.indexOf(en.target); links.forEach((l, j) => l.classList.toggle('on', j === i)); }
-    }, { rootMargin:'-80px 0px -70% 0px' });
+  const items = heads.map((hd, i) => ({ title:hd.textContent, depth:hd.tagName === 'H3' ? 1 : 0, go:() => hd.scrollIntoView({ behavior:'smooth' }), current:() => !!(items[i] && items[i].isNow) }));
+  setToc(items);
+  if (items.length >= 2) {
+    tocObs = new IntersectionObserver(entries => { for (const en of entries) if (en.isIntersecting) markCurrent(heads.indexOf(en.target)); }, { rootMargin:'-80px 0px -70% 0px' });
     heads.forEach(hd => tocObs.observe(hd));
   }
 }
-
 
 /* ---------- pdf ---------- */
 let pdfLib = null, pdfDoc = null, pdfObs = null;
@@ -678,11 +843,10 @@ async function renderPdf(src, ui) {
   if (ui.seq !== readSeq) { doc.destroy(); return; }
   pdfDoc = doc;
   const first = await doc.getPage(1); const v1 = first.getViewport({ scale:1 });
-  ui.state.remove(); ui.article.className = 'pdf';
-  ui.metaEl.append(h('span', {}, doc.numPages + ' 页'));
+  ui.eyebrow.append(h('span', { class:'tnum' }, doc.numPages + ' 页'));
   const boxes = [];
   for (let i = 1; i <= doc.numPages; i++) boxes.push(h('div', { class:'pdf-page', 'data-n':String(i), style:{ aspectRatio:`${v1.width} / ${v1.height}` } }));
-  ui.article.append(...boxes);
+  ui.article.replaceChildren(...boxes);
   // Only pages near the screen keep a canvas, so long PDFs stay light on phones.
   pdfObs = new IntersectionObserver(entries => {
     for (const en of entries) {
@@ -692,22 +856,18 @@ async function renderPdf(src, ui) {
     }
   }, { rootMargin:'1200px 0px' });
   boxes.forEach(b => pdfObs.observe(b));
-  // outline → table of contents
   let outline = null; try { outline = await doc.getOutline(); } catch {}
-  const items = [];
-  const walk = (list, depth) => { for (const it of list || []) { if (items.length >= 60) return; items.push({ it, depth }); if (depth < 1) walk(it.items, depth + 1); } };
+  const flat = [];
+  const walk = (list, depth) => { for (const it of list || []) { if (flat.length >= 60) return; flat.push({ it, depth }); if (depth < 1) walk(it.items, depth + 1); } };
   walk(outline, 0);
   if (ui.seq !== readSeq) return;
-  if (items.length < 2) { ui.body.classList.add('single'); ui.toc.remove(); return; }
-  const links = items.map(({ it, depth }) => h('a', { href:'#', class:depth ? 'l3' : '', onclick:async e => {
-    e.preventDefault();
+  ui.setToc(flat.map(({ it, depth }) => ({ title:it.title, depth, current:() => false, go:async () => {
     try {
       const dest = typeof it.dest === 'string' ? await doc.getDestination(it.dest) : it.dest;
       const idx = await doc.getPageIndex(dest[0]);
       boxes[idx] && boxes[idx].scrollIntoView({ behavior:'smooth' });
     } catch {}
-  } }, it.title));
-  ui.toc.replaceChildren(h('div', { class:'toc-label' }, 'CONTENTS'), ...links);
+  } })));
 }
 async function drawPage(doc, box, seq) {
   box.dataset.busy = '1';
@@ -730,44 +890,69 @@ async function drawPage(doc, box, seq) {
 function route() {
   const hs = location.hash; let m;
   if ((m = hs.match(/^#\/t\/(.+)$/))) {
+    if (view !== 'reader') scrollMemo[view] = scrollY;
     let id; try { id = decodeURIComponent(m[1]); } catch { return readerNotFound(); }
     const i = data.links.findIndex(l => l.id === id), l = data.links[i];
     const src = l && resolveSource(l.url);
     if (!src) return readerNotFound();
-    return openReader({ title:l.title, desc:l.desc, category:catName(l.category), n:i + 1, url:l.url }, src);
+    return openReader({ title:l.title, desc:l.desc, category:catName(l.category), n:i + 1, url:l.url, tags:l.tags }, src);
   }
   if ((m = hs.match(/^#\/doc\/(.+)$/))) {
+    if (view !== 'reader') scrollMemo[view] = scrollY;
     let url; try { url = decodeURIComponent(m[1]); } catch { return readerNotFound(); }
     const src = resolveSource(url);
     if (!src || !allowedDoc(src)) return readerNotFound();
     return openReader({ title:fileName(src) || 'README', url, titleFromDoc:true }, src);
   }
-  if (document.body.classList.contains('reading')) {
-    readSeq++; stopPdf(); if (tocObs) { tocObs.disconnect(); tocObs = null; }
-    document.body.classList.remove('reading'); $('#reader').replaceChildren();
-    document.title = data.site.brand || '开源教程';
-    requestAnimationFrame(() => scrollTo(0, homeScroll));
-  }
-  if (hs.length > 1 && !hs.startsWith('#/')) { const el = document.getElementById(hs.slice(1)); el && el.scrollIntoView(); }
+  const next = /^#\/?list/.test(hs) ? 'list' : 'home';       // also accepts the old #list anchor
+  const wasReader = view === 'reader';
+  if (wasReader) { readSeq++; stopPdf(); if (tocObs) { tocObs.disconnect(); tocObs = null; } document.body.classList.remove('reading'); $('#dock').replaceChildren(); }
+  else if (view !== next) scrollMemo[view] = scrollY;
+  view = next;
+  render();
+  requestAnimationFrame(() => scrollTo(0, wasReader || scrollMemo[next] ? scrollMemo[next] : 0));
 }
 addEventListener('hashchange', route);
 
-/* ---------- modal ---------- */
-function modal(title, sub, body, buttons) {
-  const ov = h('div', { class:'overlay' });
-  const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 180); document.removeEventListener('keydown', onKey); };
+/* ---------- sheet ---------- */
+let closeSheet = () => {};
+function sheet({ title, sub, body, actions }) {
+  closeSheet();
+  const scrim = h('div', { class:'scrim' });
+  const panel = h('div', { class:'sheet', role:'dialog', 'aria-modal':'true', 'aria-label':title });
+  const grab = h('div', { class:'grab', 'aria-hidden':'true' });
+  panel.append(grab,
+    h('div', { class:'sheet-head' }, h('div', { class:'tt' }, h('h3', {}, title), sub && h('p', {}, sub)),
+      h('button', { class:'xbtn', 'aria-label':'关闭', onclick:() => close() }, icon('x', 16))),
+    body && h('div', { class:'sheet-body' }, body),
+    actions && actions.length > 0 && h('div', { class:'sheet-actions' }, actions));
   const onKey = e => { if (e.key === 'Escape') close(); };
-  const m = h('div', { class:'modal', role:'dialog', 'aria-modal':'true' }, h('h3', {}, title), sub && h('div', { class:'sub' }, sub),
-    body && h('div', { class:'modal-body' }, body), h('div', { class:'actions' }, buttons(close)));
-  ov.append(m);
-  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  let closed = false;
+  function close() {
+    if (closed) return; closed = true;
+    scrim.classList.remove('show'); panel.classList.remove('show'); panel.style.transform = '';
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => { scrim.remove(); panel.remove(); }, 320);
+    if (closeSheet === close) closeSheet = () => {};
+  }
+  scrim.addEventListener('click', close);
   document.addEventListener('keydown', onKey);
-  document.body.append(ov);
-  requestAnimationFrame(() => { ov.classList.add('show'); const f = m.querySelector('input:not([type=checkbox]),textarea'); f && f.focus(); });
+  // drag the grabber down to dismiss
+  let y0 = null;
+  grab.addEventListener('pointerdown', e => { y0 = e.clientY; grab.setPointerCapture(e.pointerId); panel.style.transition = 'none'; });
+  grab.addEventListener('pointermove', e => { if (y0 == null) return; const dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+  grab.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; panel.style.transition = ''; if (dy > 90) close(); else panel.style.transform = ''; });
+  document.body.append(scrim, panel);
+  requestAnimationFrame(() => { scrim.classList.add('show'); panel.classList.add('show'); const f = panel.querySelector('input:not([type=checkbox]):not([type=file]),textarea'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); });
+  closeSheet = close;
   return close;
 }
-const field = (label, input, hint) => h('div', { class:'field' }, h('label', {}, label), input, hint && h('div', { class:'hint' }, hint));
-const cancelBtn = close => h('button', { class:'btn btn-fill', onclick:close }, '取消');
+const frow = (label, control, trailing) => h('div', { class:'frow' }, h('label', {}, label), control, trailing);
+const fstack = (label, control) => h('div', { class:'fstack' }, h('label', {}, label), control);
+const group = (...rows) => h('div', { class:'group glass' }, rows);
+const glabel = t => h('div', { class:'glabel' }, t);
+const primary = (text, onclick) => h('button', { class:'btn-primary press', onclick }, text);
+const textBtn = (text, onclick, danger) => h('button', { class:'btn-text press' + (danger ? ' danger' : ''), onclick }, text);
 
 /* ---------- login ---------- */
 const TOKEN_SETTINGS = 'https://github.com/settings/personal-access-tokens';
@@ -783,9 +968,9 @@ function roText(e) {
   return why + (e && e.ghMessage ? `（GitHub 原话：${e.ghMessage}）` : '');
 }
 function roNotice(e) {
-  modal('没有写入权限', roText(e), null, close => [
-    h('button', { class:'btn btn-fill', onclick:() => { close(); logout(true); openLogin(); } }, '换一个令牌'),
-    h('a', { class:'btn btn-ink', href:TOKEN_SETTINGS, target:'_blank', rel:'noopener', onclick:close }, '去 GitHub 改权限')]);
+  sheet({ title:'没有写入权限', sub:roText(e), actions:[
+    h('a', { class:'btn-primary press', href:TOKEN_SETTINGS, target:'_blank', rel:'noopener', onclick:() => closeSheet() }, '去 GitHub 改权限'),
+    textBtn('换一个令牌', () => { closeSheet(); logout(true); setTimeout(openLogin, 340); })] });
 }
 /* A PUT with a wrong sha writes nothing: GitHub answers 409/422 if the token may write, 403/404 if not. */
 async function checkWrite() {
@@ -799,18 +984,14 @@ async function checkWrite() {
   }
 }
 function openLogin() {
-  const inp = h('input', { class:'input', type:'password', placeholder:'github_pat_…', autocomplete:'off', spellcheck:'false' });
-  const remember = h('input', { type:'checkbox' });
+  const inp = h('input', { class:'fi', type:'password', placeholder:'github_pat_…', autocomplete:'off', spellcheck:'false', 'aria-label':'GitHub 令牌' });
+  const remember = h('input', { type:'checkbox', class:'switch', 'aria-label':'在这台设备上记住我' });
   const err = h('div', { class:'err' });
-  const steps = h('ol', { class:'steps' },
-    h('li', {}, h('span', {}, '点 ', h('a', { href:TOKEN_NEW, target:'_blank', rel:'noopener' }, '这个链接新建令牌'), '，名字、有效期和 Contents 读写权限都已经填好了')),
-    h('li', {}, h('span', {}, h('b', {}, 'Repository access 改选 '), h('code', {}, 'Only select repositories'), '，下拉框里勾 ', h('code', {}, REPO.repo), '。默认的 Public repositories 只能读，保存会失败')),
-    h('li', {}, h('span', {}, '确认 Permissions 里有 ', h('code', {}, 'Contents: Read and write'), '，点最下面的 Generate token')),
-    h('li', {}, h('span', {}, '复制生成的令牌，粘贴到下面')));
+  const step = (n, ...kids) => h('div', { class:'row' }, h('span', { class:'ic' }, n), h('span', { class:'tx' }, h('div', { class:'t' }, kids)));
   let btn;
   const go = async () => {
     const t = inp.value.trim(); if (!t) { err.textContent = '请粘贴令牌'; return; }
-    btn.disabled = true; err.textContent = ''; token = t;
+    btn.disabled = true; err.textContent = ''; btn.textContent = '正在验证…'; token = t;
     try {
       const me = await gh('https://api.github.com/user');
       if (!me || String(me.login).toLowerCase() !== REPO.owner.toLowerCase()) throw Object.assign(new Error('owner only'), { status:'owner' });
@@ -819,20 +1000,26 @@ function openLogin() {
       await loadFromApi();
       await checkWrite();
       (remember.checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
-      enterAdmin(); close(); toast('已进入开发者模式');
+      closeSheet(); enterAdmin(); toast('已进入开发者模式');
     } catch (e) {
       token = null;
       err.textContent = e.status === 'ro' ? roText(e.ro) : e.status === 'owner' ? `只有 ${REPO.owner} 本人的令牌可以登录` : e.status === 401 ? '令牌无效或已过期' : (e.status === 403 || e.status === 404) ? `这个令牌访问不到 ${REPO.repo}，检查仓库和权限` : '登录失败：' + e.message;
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; btn.textContent = '登录'; }
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  const close = modal('开发者登录', '用一个只能写这个仓库的 GitHub 令牌登录，令牌只存在你的浏览器里。',
-    h('div', {}, steps, field('令牌', inp), h('label', { class:'check' }, remember, '在这台设备上记住我'), err),
-    close => [cancelBtn(close), btn = h('button', { class:'btn btn-ink', onclick:go }, '登录')]);
+  sheet({ title:'开发者登录', sub:'用一个只能写这个仓库的 GitHub 令牌登录，令牌只存在你的浏览器里。',
+    body:h('div', {},
+      h('div', { class:'group glass steps' },
+        step('1', '点 ', h('a', { href:TOKEN_NEW, target:'_blank', rel:'noopener' }, '这个链接新建令牌'), '，名字、有效期和 Contents 读写权限都已经填好了'),
+        step('2', h('b', {}, 'Repository access 改选 '), h('code', {}, 'Only select repositories'), '，下拉框里勾 ', h('code', {}, REPO.repo), '。默认的 Public repositories 只能读，保存会失败'),
+        step('3', '确认 Permissions 里有 ', h('code', {}, 'Contents: Read and write'), '，点最下面的 Generate token'),
+        step('4', '复制生成的令牌，粘贴到下面')),
+      h('div', { class:'group glass', style:{ marginTop:'var(--gap-panel)' } }, frow('令牌', inp), frow('记住我', h('span', { class:'grow', style:{ flex:'1' } }), remember)),
+      err),
+    actions:[btn = primary('登录', go), textBtn('取消', () => closeSheet())] });
 }
 function enterAdmin() {
   admin = true; document.body.classList.add('admin');
-  $('#who').textContent = DEMO ? 'demo' : 'dev';
   render();
 }
 function logout(silent) {
@@ -843,23 +1030,36 @@ function logout(silent) {
 }
 
 /* ---------- links ---------- */
+function linkActions(l) {
+  const act = (ic, text, fn, cls) => h('button', { class:'row' + (cls ? ' ' + cls : ''), onclick:() => { closeSheet(); setTimeout(fn, 200); } }, h('span', { class:'ic' }, icon(ic)), h('span', { class:'tx' }, h('div', { class:'t' }, text)));
+  sheet({ title:l.title, sub:catName(l.category) + (l.added ? ' · ' + l.added : ''), body:h('div', {},
+    h('div', { class:'group glass' },
+      act('edit', '编辑', () => editLink(data.links.find(x => x.id === l.id))),
+      act('up', '往前移', () => moveLink(l.id, -1)),
+      act('down', '往后移', () => moveLink(l.id, 1)),
+      opensInside(l) ? act('books', '打开阅读页', () => { fromView = view; location.hash = '#/t/' + encodeURIComponent(l.id); })
+                     : act('out', '打开链接', () => window.open(safeUrl(l.url), '_blank', 'noopener'))),
+    h('div', { class:'group glass', style:{ marginTop:'var(--gap-panel)' } }, act('trash', '删除', () => deleteLink(l), 'danger'))) });
+}
 function editLink(existing) {
-  const l = existing || { title:'', url:'', desc:'', category:(filter !== 'all' ? filter : (data.categories[0] || {}).id) || '', tags:[], pinned:false, cover:'' };
-  const url = h('input', { class:'input', type:'url', value:l.url, placeholder:'https://github.com/…' });
-  const title = h('input', { class:'input', type:'text', value:l.title, maxlength:'80' });
-  const desc = h('textarea', { class:'input', maxlength:'300' }); desc.value = l.desc || '';
-  const cat = h('select', { class:'input' }, h('option', { value:'' }, '未分类'), data.categories.map(c => h('option', { value:c.id, selected:c.id === l.category }, c.name)));
-  const tags = h('input', { class:'input', type:'text', value:(l.tags || []).join('，'), placeholder:'逗号分隔' });
-  const cover = h('input', { class:'input', type:'url', value:l.cover || '', placeholder:'可选：一张截图的链接' });
-  const pinned = h('input', { type:'checkbox' }); pinned.checked = !!l.pinned;
-  let tone = Number.isInteger(l.tone) ? l.tone : -1;
-  const sw = h('div', { class:'swatches' });
-  const drawSw = () => sw.replaceChildren(
-    h('button', { type:'button', class:'sw auto' + (tone < 0 ? ' on' : ''), title:'自动', onclick:() => { tone = -1; drawSw(); } }),
-    ...TONES.map(([bg], i) => h('button', { type:'button', class:'sw' + (tone === i ? ' on' : ''), title:TONE_NAMES[i], style:{ background:bg }, onclick:() => { tone = i; drawSw(); } })));
-  drawSw();
+  const l = existing || { title:'', url:'', desc:'', category:(view === 'list' && filter !== 'all' ? filter : (data.categories[0] || {}).id) || '', tags:[], pinned:false, cover:'' };
+  const url = h('input', { class:'fi', type:'url', value:l.url, placeholder:'https://github.com/…', 'aria-label':'链接' });
+  const title = h('input', { class:'fi', type:'text', value:l.title, maxlength:'80', placeholder:'教程标题' });
+  const desc = h('textarea', { class:'fi', maxlength:'300', placeholder:'一两句话说说它讲什么', rows:'3' }); desc.value = l.desc || '';
+  const cat = h('select', { class:'fi', 'aria-label':'分类' }, h('option', { value:'' }, '未分类'), data.categories.map(c => h('option', { value:c.id, selected:c.id === l.category }, c.name)));
+  const tags = h('input', { class:'fi', type:'text', value:(l.tags || []).join('，'), placeholder:'逗号分隔' });
+  const cover = h('input', { class:'fi', type:'url', value:l.cover || '', placeholder:'可选，图片链接' });
+  const pinned = h('input', { type:'checkbox', class:'switch', 'aria-label':'设为精选' }); pinned.checked = !!l.pinned;
   const err = h('div', { class:'err' });
-  const fetchBtn = h('button', { class:'btn btn-fill', type:'button', style:{ height:'40px' }, onclick:async () => {
+  const fillFromMarkdown = text => {
+    const t = text.match(/^#\s+(.+?)\s*#*\s*$/m);
+    if (t && !title.value.trim()) title.value = t[1].replace(/[*_`]/g, '').trim().slice(0, 80);
+    if (!desc.value.trim()) {
+      const para = text.split(/\n\s*\n/).map(x => x.trim()).find(x => x && !/^(#|!\[|<|>|[-*+] |\d+\. |\||```|---)/.test(x));
+      if (para) desc.value = para.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').slice(0, 150);
+    }
+  };
+  const fetchBtn = h('button', { class:'btn-sm press', type:'button', onclick:async () => {
     const srcx = resolveSource(url.value.trim());
     if (srcx && srcx.kind === 'pdf') { if (!title.value.trim()) title.value = fileName(srcx).replace(/\.pdf$/i, '').slice(0, 80); return; }
     if (srcx && (srcx.path || srcx.raw)) {
@@ -881,29 +1081,20 @@ function editLink(existing) {
     } catch (e) { err.textContent = '读取失败：' + e.message; }
     finally { fetchBtn.disabled = false; }
   } }, '读取');
-  const fillFromMarkdown = text => {
-    const t = text.match(/^#\s+(.+?)\s*#*\s*$/m);
-    if (t && !title.value.trim()) title.value = t[1].replace(/[*_`]/g, '').trim().slice(0, 80);
-    if (!desc.value.trim()) {
-      const para = text.split(/\n\s*\n/).map(x => x.trim()).find(x => x && !/^(#|!\[|<|>|[-*+] |\d+\. |\||```|---)/.test(x));
-      if (para) desc.value = para.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').slice(0, 150);
-    }
-  };
   let pending = null;
-  const fileName2 = h('span', { class:'hint', style:{ margin:'0 0 0 4px' } });
+  const fileState = h('span', { class:'v', style:{ fontSize:'var(--fs-sub)' } });
   const fileInp = h('input', { type:'file', accept:'.pdf,.md,.markdown,application/pdf,text/markdown', style:{ display:'none' }, onchange:async e => {
     const f = e.target.files[0]; if (!f) return;
     const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
     if (!isPdf && !/\.(md|markdown)$/i.test(f.name)) { err.textContent = '只支持 PDF 和 .md 文件'; return; }
     if (f.size > (isPdf ? 25 : 1) * 1024 * 1024) { err.textContent = isPdf ? 'PDF 太大了（上限 25MB），先压缩一下' : '文件太大了（上限 1MB）'; return; }
     pending = isPdf ? { name:f.name, kind:'pdf', bytes:new Uint8Array(await f.arrayBuffer()) } : { name:f.name, kind:'md', text:await f.text() };
-    fileName2.textContent = '保存时上传：' + f.name;
+    fileState.textContent = f.name;
     url.value = ''; url.placeholder = '保存时自动生成';
     if (isPdf) { if (!title.value.trim()) title.value = f.name.replace(/\.pdf$/i, '').slice(0, 80); }
     else fillFromMarkdown(pending.text);
     err.textContent = '';
   } });
-  const upBtn = h('button', { class:'btn btn-fill btn-sm', type:'button', onclick:() => fileInp.click() }, '上传 PDF / .md');
   const uploadDoc = async () => {
     const ext = pending.kind === 'pdf' ? 'pdf' : 'md';
     const base = pending.name.replace(/\.(md|markdown|pdf)$/i, '').normalize('NFC').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'doc';
@@ -917,52 +1108,66 @@ function editLink(existing) {
     }
     throw new Error('文件名冲突');
   };
-  const save = async close => {
-    if (pending && !url.value.trim()) {
+  let saveBtn;
+  const save = async () => {
+    saveBtn.disabled = true;
+    try {
+      if (pending && !url.value.trim()) {
+        if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
+        err.textContent = '正在上传文档…';
+        try { url.value = await uploadDoc(); pending = null; fileState.textContent = '已上传'; err.textContent = ''; }
+        catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : (e.status === 403 || e.status === 404) ? roText(e) : e.message); return; }
+      }
+      const u = safeUrl(url.value.trim());
+      if (!u) { err.textContent = '链接要以 http:// 或 https:// 开头'; return; }
       if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
-      err.textContent = '正在上传文档…';
-      try { url.value = await uploadDoc(); pending = null; fileName2.textContent = '已上传'; err.textContent = ''; }
-      catch (e) { err.textContent = '上传失败：' + (e.status === 401 ? '令牌失效' : (e.status === 403 || e.status === 404) ? roText(e) : e.message); return; }
-    }
-    const u = safeUrl(url.value.trim());
-    if (!u) { err.textContent = '链接要以 http:// 或 https:// 开头'; return; }
-    if (!title.value.trim()) { err.textContent = '标题不能为空'; return; }
-    const cv = cover.value.trim();
-    if (cv && !safeUrl(cv)) { err.textContent = '封面图链接不对'; return; }
-    const rec = {
-      id: existing ? existing.id : uid('l'),
-      title: clean(title.value, 80), url:u, desc:clean(desc.value, 300), category:cat.value,
-      tags: tags.value.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean).slice(0, 6).map(t => t.slice(0, 20)),
-      pinned: pinned.checked, added: existing ? (existing.added || today()) : today(),
-    };
-    if (tone >= 0) rec.tone = tone;
-    if (cv) rec.cover = safeUrl(cv);
-    const ok = await commit(d => {
-      if (existing) { const i = d.links.findIndex(x => x.id === existing.id); i < 0 ? d.links.push(rec) : d.links[i] = rec; }
-      else d.links.push(rec);
-    }, (existing ? '更新：' : '添加：') + rec.title);
-    if (ok) close();
+      const cv = cover.value.trim();
+      if (cv && !safeUrl(cv)) { err.textContent = '封面图链接不对'; return; }
+      const rec = {
+        id: existing ? existing.id : uid('l'),
+        title: clean(title.value, 80), url:u, desc:clean(desc.value, 300), category:cat.value,
+        tags: tags.value.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean).slice(0, 6).map(t => t.slice(0, 20)),
+        pinned: pinned.checked, added: existing ? (existing.added || today()) : today(),
+      };
+      if (existing && Number.isInteger(existing.tone)) rec.tone = existing.tone;   // kept from the earlier cover design
+      if (cv) rec.cover = safeUrl(cv);
+      const ok = await commit(d => {
+        if (existing) { const i = d.links.findIndex(x => x.id === existing.id); i < 0 ? d.links.push(rec) : d.links[i] = rec; }
+        else d.links.push(rec);
+      }, (existing ? '更新：' : '添加：') + rec.title);
+      if (ok) closeSheet();
+    } finally { saveBtn.disabled = false; }
   };
-  modal(existing ? '编辑教程' : '添加教程', existing ? null : '贴上 GitHub 仓库链接，点「读取」自动填标题和简介。',
-    h('div', {},
-      field('链接', h('div', { class:'row' }, url, fetchBtn), 'GitHub 仓库显示 README，PDF / .md 链接在站内直接看；Claude 分享链接等其他网址会在新标签页打开。'),
-      !existing && h('div', { class:'field', style:{ marginTop:'-6px' } }, h('div', { class:'row' }, upBtn, fileName2, fileInp), h('div', { class:'hint' }, '没有链接也行：上传本地 PDF 或 .md，会存进本仓库的 docs/ 文件夹，点开就能在站内看。')),
-      field('标题', title), field('简介', desc),
-      h('div', { class:'two' }, field('分类', cat), field('标签', tags)),
-      field('封面颜色', sw),
-      field('封面图', cover, '留空就用上面的颜色做文字封面。'),
-      h('label', { class:'check' }, pinned, '设为精选（排在最前，带星标）'), err),
-    close => [cancelBtn(close), h('button', { class:'btn btn-ink', onclick:() => save(close) }, '保存')]);
+  sheet({ title:existing ? '编辑教程' : '添加教程', sub:existing ? null : '贴上 GitHub 仓库链接，点「读取」自动填标题和简介；没有链接也可以直接上传 PDF 或 .md。',
+    body:h('div', {},
+      glabel('来源'),
+      group(
+        h('div', { class:'fstack' }, h('label', {}, '链接'), h('div', { class:'inline' }, url, fetchBtn)),
+        !existing && h('button', { class:'row', type:'button', onclick:() => fileInp.click() }, h('span', { class:'ic' }, icon('upload')), h('span', { class:'tx' }, h('div', { class:'t' }, '上传 PDF / .md')), fileState, fileInp)),
+      h('div', { class:'hint' }, 'GitHub 仓库显示 README，PDF / .md 在站内直接看；Claude 分享页这类网址会在新标签页打开。'),
+      glabel('内容'),
+      group(fstack('标题', title), fstack('简介', desc), frow('分类', cat, h('span', { class:'chev' }, icon('chev', 16))), frow('标签', tags)),
+      glabel('展示'),
+      group(frow('封面图', cover), frow('设为精选', h('span', { style:{ flex:'1' } }), pinned)),
+      h('div', { class:'hint' }, '封面图会显示成列表左侧的小图；精选会排在最前，并出现在首页。'),
+      err),
+    actions:[saveBtn = primary('保存', save), textBtn('取消', () => closeSheet())] });
 }
 function deleteLink(l) {
-  modal('删除这条？', `「${l.title}」会从页面上移除。`, null, close => [cancelBtn(close),
-    h('button', { class:'btn btn-danger', onclick:async () => { if (await commit(d => { d.links = d.links.filter(x => x.id !== l.id); }, '删除：' + l.title)) close(); } }, '删除')]);
+  sheet({ title:'删除这条？', sub:`「${l.title}」会从页面上移除。`, actions:[
+    textBtn('删除', async () => { if (await commit(d => { d.links = d.links.filter(x => x.id !== l.id); }, '删除：' + l.title)) closeSheet(); }, true),
+    textBtn('取消', () => closeSheet())] });
 }
+/* Lists are grouped by category with featured items on top, so a move swaps with the nearest neighbour
+   that shares both the category and the featured flag. */
 function moveLink(id, dir) {
   commit(d => {
     const i = d.links.findIndex(x => x.id === id); if (i < 0) return false;
-    const j = i + dir;
-    if (j < 0 || j >= d.links.length) { toast(dir < 0 ? '已经在最前面了' : '已经在最后面了'); return false; }
+    const me = d.links[i], known = new Set(d.categories.map(c => c.id));
+    const same = x => (known.has(x.category) ? x.category : '') === (known.has(me.category) ? me.category : '') && !!x.pinned === !!me.pinned;
+    let j = i + dir;
+    while (j >= 0 && j < d.links.length && !same(d.links[j])) j += dir;
+    if (j < 0 || j >= d.links.length) { toast(dir < 0 ? '在这个分类里已经是第一个了' : '在这个分类里已经是最后一个了'); return false; }
     [d.links[i], d.links[j]] = [d.links[j], d.links[i]];
   }, '调整顺序');
 }
@@ -971,62 +1176,60 @@ function moveLink(id, dir) {
 function openCats() {
   const cats = data.categories.map(c => Object.assign({}, c));
   const counts = {}; for (const l of data.links) counts[l.category] = (counts[l.category] || 0) + 1;
-  const box = h('div', { class:'cat-list' });
+  const box = h('div', { class:'group glass' });
+  const err = h('div', { class:'err' });
   const draw = () => {
     box.replaceChildren(...cats.map((c, i) => h('div', { class:'cat-row' },
-      h('input', { class:'input', type:'text', value:c.name, placeholder:'分类名', maxlength:'20', oninput:e => c.name = e.target.value }),
+      h('input', { class:'fi', type:'text', value:c.name, placeholder:'分类名', maxlength:'20', oninput:e => c.name = e.target.value, 'aria-label':'分类名' }),
       h('span', { class:'cnt' }, (counts[c.id] || 0) + ' 篇'),
-      ib('up2', '上移', () => { if (i > 0) { [cats[i-1], cats[i]] = [cats[i], cats[i-1]]; draw(); } }),
-      ib('down2', '下移', () => { if (i < cats.length - 1) { [cats[i+1], cats[i]] = [cats[i], cats[i+1]]; draw(); } }),
-      ib('del', '删除', () => { cats.splice(i, 1); draw(); }, 'danger'))));
-    if (!cats.length) box.append(h('div', { class:'hint' }, '还没有分类'));
+      h('button', { class:'icb', 'aria-label':'上移', onclick:() => { if (i > 0) { [cats[i-1], cats[i]] = [cats[i], cats[i-1]]; draw(); } } }, icon('up', 16)),
+      h('button', { class:'icb', 'aria-label':'下移', onclick:() => { if (i < cats.length - 1) { [cats[i+1], cats[i]] = [cats[i], cats[i+1]]; draw(); } } }, icon('down', 16)),
+      h('button', { class:'icb danger', 'aria-label':'删除', onclick:() => { cats.splice(i, 1); draw(); } }, icon('trash', 16)))),
+      h('button', { class:'row', onclick:() => { cats.push({ id:uid('c'), name:'' }); draw(); const ins = box.querySelectorAll('.fi'); ins[ins.length - 1].focus(); } },
+        h('span', { class:'ic' }, icon('plus')), h('span', { class:'tx' }, h('div', { class:'t' }, '新分类'))));
   };
   draw();
-  const err = h('div', { class:'err' });
-  const add = h('button', { class:'btn btn-fill btn-sm', onclick:() => { cats.push({ id:uid('c'), name:'' }); draw(); const ins = box.querySelectorAll('.input'); ins[ins.length - 1].focus(); } }, '＋ 新分类');
-  modal('分类', '改名、调顺序、删除。删掉的分类里的教程会变成「未分类」，不会丢。', h('div', {}, box, add, err),
-    close => [cancelBtn(close), h('button', { class:'btn btn-ink', onclick:async () => {
+  let btn;
+  sheet({ title:'分类管理', sub:'改名、调顺序、删除。删掉的分类里的教程会变成「未分类」，不会丢。', body:h('div', {}, box, err),
+    actions:[btn = primary('保存', async () => {
       const out = cats.map(c => ({ id:c.id, name:clean(c.name, 20) }));
       if (out.some(c => !c.name)) { err.textContent = '有分类没写名字'; return; }
       const ids = new Set(out.map(c => c.id));
-      if (await commit(d => { d.categories = out; d.links.forEach(l => { if (l.category && !ids.has(l.category)) l.category = ''; }); }, '更新分类')) close();
-    } }, '保存')]);
+      btn.disabled = true;
+      try { if (await commit(d => { d.categories = out; d.links.forEach(l => { if (l.category && !ids.has(l.category)) l.category = ''; }); }, '更新分类')) closeSheet(); }
+      finally { btn.disabled = false; }
+    }), textBtn('取消', () => closeSheet())] });
 }
 
 /* ---------- site ---------- */
 function openSite() {
   const s = data.site;
-  const brand = h('input', { class:'input', type:'text', value:s.brand || '', maxlength:'20' });
-  const title = h('textarea', { class:'input', maxlength:'40', style:{ minHeight:'64px' } }); title.value = s.title || '';
-  const sub = h('textarea', { class:'input', maxlength:'160' }); sub.value = s.subtitle || '';
-  const note = h('input', { class:'input', type:'text', value:s.note || '', maxlength:'20' });
-  modal('站点', null, h('div', {},
-      field('站名（左上角）', brand), field('大标题', title, '可以回车换行。'), field('一句话介绍', sub), field('标题上方小标签', note, '会显示成「N 篇教程 · 这里的文字」')),
-    close => [cancelBtn(close), h('button', { class:'btn btn-ink', onclick:async () => {
-      if (await commit(d => { d.site = { brand:clean(brand.value, 20) || '开源教程', title:clean(title.value, 40), subtitle:clean(sub.value, 160), note:clean(note.value, 20) }; }, '更新站点信息')) close();
-    } }, '保存')]);
+  const brand = h('input', { class:'fi', type:'text', value:s.brand || '', maxlength:'20', placeholder:'开源教程' });
+  const note = h('input', { class:'fi', type:'text', value:s.note || '', maxlength:'20', placeholder:'持续更新' });
+  const title = h('textarea', { class:'fi', maxlength:'40', rows:'2' }); title.value = s.title || '';
+  const sub = h('textarea', { class:'fi', maxlength:'160', rows:'3' }); sub.value = s.subtitle || '';
+  let btn;
+  sheet({ title:'站点信息', sub:'首页最上面的文字。大标题和介绍都可以回车换行。', body:h('div', {},
+      group(frow('站名', brand), frow('小标签', note)),
+      h('div', { class:'hint' }, '站名显示在左上角；小标签显示在大数字上方。'),
+      h('div', { class:'group glass', style:{ marginTop:'var(--gap-panel)' } }, fstack('大标题', title), fstack('介绍', sub))),
+    actions:[btn = primary('保存', async () => {
+      btn.disabled = true;
+      try { if (await commit(d => { d.site = { brand:clean(brand.value, 20) || '开源教程', title:clean(title.value, 40), subtitle:clean(sub.value, 160), note:clean(note.value, 20) }; }, '更新站点信息')) closeSheet(); }
+      finally { btn.disabled = false; }
+    }), textBtn('取消', () => closeSheet())] });
 }
 
-/* ---------- wiring ---------- */
-['#title', '#subtitle', '#chip'].forEach(sel => $(sel).addEventListener('click', () => { if (admin) openSite(); }));
-$('#devLink').addEventListener('click', e => { e.preventDefault(); admin ? toast('已经是开发者模式') : (DEMO ? enterAdmin() : openLogin()); });
-$('#adminbar').addEventListener('click', e => {
-  const a = e.target.closest('[data-act]'); if (!a) return;
-  ({ add:() => editLink(null), cats:openCats, site:openSite, logout:() => logout(false) })[a.dataset.act]();
-});
-let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim(); render(); }, 120); });
-$('#sort').addEventListener('change', e => { sort = e.target.value; render(); });
-const nav = $('#nav'); addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive:true });
-
+/* ---------- boot ---------- */
 (async () => {
   const saved = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   if (saved && !DEMO) {
     token = saved;
-    try { await loadFromApi(); enterAdmin(); route(); return; }
+    try { await loadFromApi(); admin = true; document.body.classList.add('admin'); route(); return; }
     catch (e) { token = null; if (e.status === 401) { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } }
   }
-  try { await loadPublic(); render(); route(); }
-  catch { $('#grid').replaceChildren(h('div', { class:'empty' }, '加载失败，刷新试试')); }
+  try { await loadPublic(); route(); }
+  catch { setAtmo('quiet'); $('#view').replaceChildren(h('div', { class:'screen' }, h('div', { class:'empty', style:{ paddingTop:'120px' } }, '加载失败，刷新试试。'))); }
 })();
 })();
 </script>
